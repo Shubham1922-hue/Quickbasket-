@@ -1043,7 +1043,9 @@ async function placeOrder(){
   items:[...cart],
   total:total,
   date:new Date().toLocaleString(),
-  status:"Pending"
+  status:"Pending",
+paymentMethod:"COD",
+paymentStatus:"Pending"
  };
 
  try{
