@@ -1006,7 +1006,6 @@ function closeCheckout(){
 
 
 /* PLACE ORDER */
-
 async function placeOrder(){
 
  if(!cart.length){
@@ -1044,12 +1043,11 @@ async function placeOrder(){
   total:total,
   date:new Date().toLocaleString(),
   status:"Pending",
-paymentMethod:"COD",
-paymentStatus:"Pending"
+  paymentMethod:"COD",
+  paymentStatus:"Pending"
  };
 
  try{
-
   await db.collection("orders").doc(order.id).set(order);
 
   let orders=JSON.parse(
@@ -1069,16 +1067,12 @@ paymentStatus:"Pending"
 
   alert("Order placed successfully! Order ID: "+order.id);
 
-catch(error){
- console.error("Order Error:",error);
- alert("Order Error: " + error.code + " - " + error.message);
-}
-
+ }catch(error){
+  console.error("Order Error:",error);
+  alert("Order Error: "+error.code+" - "+error.message);
  }
 
   }
-
-
 /* INITIAL LOAD */
 
 renderCategories();
