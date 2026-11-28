@@ -1013,8 +1013,10 @@ async function placeOrder(){
   return;
  }
 
- if(!customer || !customer.uid){
-  alert("Please login before placing an order!");
+const currentUser = firebase.auth().currentUser;
+
+if(!currentUser){
+  alert("Please login again!");
   openLogin();
   return;
  }
@@ -1034,7 +1036,7 @@ async function placeOrder(){
 
  const order={
   id:"QB"+Date.now(),
-  customerUid:customer.uid,
+  customerUid:currentUser.uid,
   customerEmail:customer.email,
   name:name,
   mobile:mobile,
