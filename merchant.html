@@ -20,7 +20,6 @@ header{
  text-align:center;
  color:white;
  border-radius:0 0 22px 22px;
- box-shadow:0 5px 15px #0002;
 }
 
 .brand-logo{
@@ -85,12 +84,15 @@ button{
  cursor:pointer;
 }
 
+button:disabled{
+ opacity:.6;
+ cursor:not-allowed;
+}
+
 .primary{
  background:#087c45;
  color:white;
 }
-
-.primary:hover{background:#055c32}
 
 .logout{
  background:#dc3545;
@@ -215,11 +217,26 @@ footer{
  box-shadow:0 5px 20px #0002;
 }
 
-.login-box h2{
- color:#087c45;
+.login-box h2{color:#087c45}
+
+.login-tab{
+ display:flex;
+ gap:8px;
+ margin:18px 0;
 }
 
-#merchantLoginMessage{
+.login-tab button{
+ flex:1;
+ background:#eee;
+ color:#333;
+}
+
+.login-tab button.active{
+ background:#087c45;
+ color:white;
+}
+
+#loginMessage{
  margin-top:12px;
  font-size:13px;
  overflow-wrap:anywhere;
@@ -235,7 +252,7 @@ footer{
 
 <body>
 
-<!-- MERCHANT LOGIN -->
+<!-- LOGIN SCREEN -->
 
 <div id="merchantLogin">
 
@@ -245,40 +262,55 @@ footer{
 
   <h2>QuickBasket Merchant</h2>
 
-  <p style="margin:15px 0;">
-   मोबाईल नंबरने Login करा
+  <p style="margin-top:10px">
+   Mobile Number + Password
   </p>
+
+  <div class="login-tab">
+
+   <button id="loginTab"
+    class="active"
+    onclick="showLoginMode('login')">
+    Login
+   </button>
+
+   <button id="registerTab"
+    onclick="showLoginMode('register')">
+    Register
+   </button>
+
+  </div>
 
   <input
    id="merchantPhone"
    type="tel"
-   placeholder="10 अंकी मोबाईल नंबर"
-   maxlength="10">
-
-  <div id="recaptcha-container"></div>
-
-  <button
-   class="primary full-btn"
-   onclick="sendMerchantOTP()">
-   Send OTP
-  </button>
+   maxlength="10"
+   inputmode="numeric"
+   placeholder="10 Digit Mobile Number">
 
   <input
-   id="merchantOTP"
-   type="text"
-   inputmode="numeric"
-   maxlength="6"
-   placeholder="6 अंकी OTP टाका"
+   id="merchantPassword"
+   type="password"
+   placeholder="Password">
+
+  <input
+   id="confirmPassword"
+   type="password"
+   placeholder="Confirm Password"
    class="hidden">
 
   <button
-   id="verifyOTPButton"
-   class="primary full-btn hidden"
-   onclick="verifyMerchantOTP()">
-   Verify OTP
+   class="primary full-btn"
+   id="authButton"
+   onclick="handleMerchantAuth()">
+   Login
   </button>
 
-  <p id="merchantLoginMessage"></p>
+  <p id="loginMessage"></p>
+
+  <p class="small-text" style="margin-top:15px">
+   Password कमीत कमी 6 अक्षरांचा असावा.
+  </p>
 
  </div>
 
@@ -300,7 +332,7 @@ footer{
   MERCHANT DASHBOARD
  </div>
 
- <p id="loggedInPhone" style="margin-top:12px;font-size:13px;"></p>
+ <p id="loggedInPhone" style="margin-top:12px;font-size:13px"></p>
 
  <button class="logout" onclick="merchantLogout()">
   Logout
@@ -309,15 +341,13 @@ footer{
 </header>
 
 
-<!-- DASHBOARD -->
-
 <main class="container">
 
  <section class="card">
 
   <h3>👋 Welcome to Merchant Dashboard</h3>
 
-  <p>Manage your shop, products and business from one place.</p>
+  <p>Manage your shop and products from one place.</p>
 
   <br>
 
@@ -360,20 +390,17 @@ footer{
 
  <!-- SHOP REGISTRATION -->
 
- <section class="card" id="registration">
+ <section class="card">
 
   <h3>🏪 Shop Registration</h3>
 
   <label>Shop Name</label>
-
   <input id="shopName" placeholder="Enter Shop Name">
 
   <label>Owner Name</label>
-
   <input id="ownerName" placeholder="Enter Owner Name">
 
   <label>Mobile Number</label>
-
   <input
    id="shopPhone"
    type="tel"
@@ -381,16 +408,12 @@ footer{
    placeholder="10 Digit Mobile Number">
 
   <label>Shop Address</label>
-
   <textarea
    id="shopAddress"
    rows="3"
-   placeholder="Enter Shop Address">
-  </textarea>
+   placeholder="Enter Shop Address"></textarea>
 
-  <button
-   class="primary full-btn"
-   onclick="registerShop()">
+  <button class="primary full-btn" onclick="registerShop()">
    Register / Update Shop
   </button>
 
@@ -406,11 +429,9 @@ footer{
   <h3>➕ Add New Product</h3>
 
   <label>Product Name</label>
-
   <input id="productName" placeholder="Product Name">
 
   <label>Product Price (₹)</label>
-
   <input
    id="productPrice"
    type="number"
@@ -428,7 +449,6 @@ footer{
   </select>
 
   <label>Stock Quantity</label>
-
   <input
    id="productStock"
    type="number"
@@ -453,7 +473,7 @@ footer{
  </section>
 
 
- <!-- MY PRODUCTS -->
+ <!-- PRODUCTS -->
 
  <section class="card">
 
@@ -477,7 +497,7 @@ footer{
 
   <div id="orderList">
    <p class="empty">
-    Orders integration will be added next.
+    Orders integration will be added in the next stage.
    </p>
   </div>
 
@@ -487,22 +507,16 @@ footer{
 
 
 <footer>
-
  <h3>🛒 QuickBasket</h3>
-
  <p>Your Local Market, Now Online!</p>
-
  <p>© 2026 QuickBasket</p>
-
 </footer>
 
 
 <!-- FIREBASE LIBRARIES -->
 
 <script src="https://www.gstatic.com/firebasejs/13.3.0/firebase-app-compat.js"></script>
-
 <script src="https://www.gstatic.com/firebasejs/13.3.0/firebase-auth-compat.js"></script>
-
 <script src="https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore-compat.js"></script>
 
 
@@ -521,42 +535,207 @@ const firebaseConfig = {
 
 firebase.initializeApp(firebaseConfig);
 
-const db = firebase.firestore();
-
 const auth = firebase.auth();
 
 
 // VARIABLES
 
 let products = [];
-
 let shop = null;
-
 let editingIndex = -1;
-
-let confirmationResult = null;
-
-let recaptchaVerifier = null;
-
 let currentMerchantUid = null;
+let authMode = "login";
+
+
+// MOBILE NUMBER TO INTERNAL LOGIN ID
+
+function getMerchantEmail(phone){
+
+ return "91" + phone + "@merchant.quickbasket.invalid";
+
+}
+
+
+// LOGIN / REGISTER SCREEN
+
+function showLoginMode(mode){
+
+ authMode = mode;
+
+ document.getElementById("loginMessage").innerText = "";
+
+ document.getElementById("loginTab")
+  .classList.toggle("active",mode==="login");
+
+ document.getElementById("registerTab")
+  .classList.toggle("active",mode==="register");
+
+ document.getElementById("confirmPassword")
+  .classList.toggle("hidden",mode!=="register");
+
+ document.getElementById("authButton").innerText =
+  mode==="login" ? "Login" : "Create Merchant Account";
+
+}
+
+
+// LOGIN OR REGISTER
+
+async function handleMerchantAuth(){
+
+ const phone = document
+  .getElementById("merchantPhone")
+  .value.trim();
+
+ const password = document
+  .getElementById("merchantPassword")
+  .value;
+
+ const confirmPassword = document
+  .getElementById("confirmPassword")
+  .value;
+
+ const message = document.getElementById("loginMessage");
+
+ const button = document.getElementById("authButton");
+
+ if(!/^[6-9][0-9]{9}$/.test(phone)){
+
+  message.innerText = "योग्य 10 अंकी मोबाईल नंबर टाका.";
+
+  return;
+
+ }
+
+ if(password.length < 6){
+
+  message.innerText = "Password कमीत कमी 6 अक्षरांचा असावा.";
+
+  return;
+
+ }
+
+ if(authMode==="register" && password!==confirmPassword){
+
+  message.innerText = "दोन्ही Password जुळत नाहीत.";
+
+  return;
+
+ }
+
+ const email = getMerchantEmail(phone);
+
+ button.disabled = true;
+
+ message.innerText = "Please wait...";
+
+ try{
+
+  if(authMode==="register"){
+
+   await auth.createUserWithEmailAndPassword(
+    email,
+    password
+   );
+
+   message.innerText = "Account Created Successfully!";
+
+  }else{
+
+   await auth.signInWithEmailAndPassword(
+    email,
+    password
+   );
+
+   message.innerText = "Login Successful!";
+
+  }
+
+ }catch(error){
+
+  let errorMessage = error.message;
+
+  if(error.code==="auth/email-already-in-use"){
+   errorMessage = "हा मोबाईल नंबर आधीच Registered आहे. Login करा.";
+  }
+
+  if(error.code==="auth/invalid-credential"){
+   errorMessage = "मोबाईल नंबर किंवा Password चुकीचा आहे.";
+  }
+
+  if(error.code==="auth/weak-password"){
+   errorMessage = "Password अधिक मजबूत ठेवा.";
+  }
+
+  if(error.code==="auth/too-many-requests"){
+   errorMessage = "खूप प्रयत्न झाले. थोड्या वेळाने पुन्हा प्रयत्न करा.";
+  }
+
+  message.innerText = errorMessage;
+
+ }finally{
+
+  button.disabled = false;
+
+ }
+
+}
+
+
+// AUTH STATE
+
+auth.onAuthStateChanged(function(user){
+
+ if(user){
+
+  // Only allow accounts created using the merchant login format.
+  if(!user.email ||
+     !user.email.endsWith("@merchant.quickbasket.invalid")){
+
+   auth.signOut();
+
+   return;
+
+  }
+
+  currentMerchantUid = user.uid;
+
+  document.getElementById("merchantLogin")
+   .style.display = "none";
+
+  document.getElementById("loggedInPhone").innerText =
+   "Merchant Mobile: " + user.email.replace("@merchant.quickbasket.invalid","").replace(/^91/,"");
+
+  loadMerchantData();
+
+ }else{
+
+  currentMerchantUid = null;
+
+  products = [];
+
+  shop = null;
+
+  document.getElementById("merchantLogin")
+   .style.display = "flex";
+
+ }
+
+});
 
 
 // STORAGE KEYS
 
 function getProductKey(){
-
  return "QBMerchantProducts_" + currentMerchantUid;
-
 }
 
 function getShopKey(){
-
  return "QBShop_" + currentMerchantUid;
-
 }
 
 
-// LOAD MERCHANT DATA
+// LOAD DATA
 
 function loadMerchantData(){
 
@@ -569,12 +748,6 @@ function loadMerchantData(){
  shop = JSON.parse(
   localStorage.getItem(getShopKey()) || "null"
  );
-
- if(shop && shop.phone){
-
-  document.getElementById("shopPhone").value = shop.phone;
-
- }
 
  showProducts();
 
@@ -604,177 +777,6 @@ function saveShop(){
 }
 
 
-// OTP LOGIN
-
-function sendMerchantOTP(){
-
- const phone = document
-  .getElementById("merchantPhone")
-  .value.trim();
-
- const message = document
-  .getElementById("merchantLoginMessage");
-
- if(!/^[6-9][0-9]{9}$/.test(phone)){
-
-  message.innerText =
-   "योग्य 10 अंकी मोबाईल नंबर टाका.";
-
-  return;
-
- }
-
- message.innerText = "OTP पाठवत आहे...";
-
- const sendButton = document.querySelector(
-  '#merchantLogin button[onclick="sendMerchantOTP()"]'
- );
-
- sendButton.disabled = true;
-
- sendButton.innerText = "Sending...";
-
- if(!recaptchaVerifier){
-
-  recaptchaVerifier =
-   new firebase.auth.RecaptchaVerifier(
-    "recaptcha-container",
-    {
-     size:"normal"
-    }
-   );
-
- }
-
- auth.signInWithPhoneNumber(
-  "+91" + phone,
-  recaptchaVerifier
- )
-
- .then(function(result){
-
-  confirmationResult = result;
-
-  document
-   .getElementById("merchantOTP")
-   .classList.remove("hidden");
-
-  document
-   .getElementById("verifyOTPButton")
-   .classList.remove("hidden");
-
-  message.innerText =
-   "OTP पाठवला आहे. आता OTP टाका.";
-
-  sendButton.disabled = false;
-
-  sendButton.innerText = "Resend OTP";
-
- })
-
- .catch(function(error){
-
-  message.innerText =
-   "OTP Error: " + error.message;
-
-  sendButton.disabled = false;
-
-  sendButton.innerText = "Send OTP";
-
-  if(recaptchaVerifier){
-
-   recaptchaVerifier.clear();
-
-   recaptchaVerifier = null;
-
-  }
-
- });
-
-}
-
-
-// VERIFY OTP
-
-function verifyMerchantOTP(){
-
- const otp = document
-  .getElementById("merchantOTP")
-  .value.trim();
-
- const message = document
-  .getElementById("merchantLoginMessage");
-
- if(!confirmationResult || !/^[0-9]{6}$/.test(otp)){
-
-  message.innerText = "योग्य 6 अंकी OTP टाका.";
-
-  return;
-
- }
-
- message.innerText = "OTP तपासत आहे...";
-
- confirmationResult.confirm(otp)
-
- .then(function(){
-
-  message.innerText = "Login Successful!";
-
- })
-
- .catch(function(error){
-
-  message.innerText =
-   "OTP Error: " + error.message;
-
- });
-
-}
-
-
-// AUTH STATE
-
-auth.onAuthStateChanged(function(user){
-
- if(user){
-
-  currentMerchantUid = user.uid;
-
-  document.getElementById("merchantLogin").style.display = "none";
-
-  document.getElementById("loggedInPhone").innerText =
-   "Logged in: " + (user.phoneNumber || "");
-
-  if(user.phoneNumber){
-
-   document.getElementById("merchantPhone").value =
-    user.phoneNumber.replace("+91","");
-
-   document.getElementById("shopPhone").value =
-    user.phoneNumber.replace("+91","");
-
-  }
-
-  loadMerchantData();
-
- }else{
-
-  currentMerchantUid = null;
-
-  products = [];
-
-  shop = null;
-
-  document.getElementById("merchantLogin").style.display = "flex";
-
-  document.getElementById("loggedInPhone").innerText = "";
-
- }
-
-});
-
-
 // LOGOUT
 
 function merchantLogout(){
@@ -788,7 +790,7 @@ function merchantLogout(){
 }
 
 
-// HTML SECURITY
+// ESCAPE HTML
 
 function escapeHTML(value){
 
@@ -807,7 +809,7 @@ function escapeHTML(value){
 }
 
 
-// SHOP REGISTRATION
+// REGISTER SHOP
 
 function registerShop(){
 
@@ -830,7 +832,7 @@ function registerShop(){
  if(!name || !owner ||
  !/^[6-9][0-9]{9}$/.test(phone) || !address){
 
-  alert("Please enter all details correctly.");
+  alert("सर्व माहिती योग्य भरा.");
 
   return;
 
@@ -850,7 +852,7 @@ function registerShop(){
 
  updateDashboard();
 
- alert("Your shop has been registered!");
+ alert("Shop Registered Successfully!");
 
 }
 
@@ -882,7 +884,7 @@ function addProduct(){
  if(!name || priceValue==="" || price<=0 ||
  stockValue==="" || stock<0 || !Number.isInteger(stock)){
 
-  alert("Please enter valid product details.");
+  alert("योग्य Product Details भरा.");
 
   return;
 
@@ -1024,7 +1026,7 @@ function cancelEdit(){
 
 function deleteProduct(index){
 
- if(!confirm("Are you sure you want to delete this product?")){
+ if(!confirm("तुम्हाला हा Product Delete करायचा आहे का?")){
 
   return;
 
@@ -1071,7 +1073,7 @@ function updateDashboard(){
   shop ? "Registered" : "Not Registered";
 
  document.getElementById("shopStatusSmall").innerText =
-  shop ? "Active" : "Pending";
+  shop ? "Registered" : "Pending";
 
  document.getElementById("totalOrders").innerText = "0";
 
@@ -1092,4 +1094,4 @@ function updateDashboard(){
 </script>
 
 </body>
-    </html> 
+</html>
