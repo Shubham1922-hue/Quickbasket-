@@ -1069,10 +1069,10 @@ paymentStatus:"Pending"
 
   alert("Order placed successfully! Order ID: "+order.id);
 
- }catch(error){
-
-  console.error("Order Error:",error);
-  alert("Order could not be saved. Please try again.");
+catch(error){
+ console.error("Order Error:",error);
+ alert("Order Error: " + error.code + " - " + error.message);
+}
 
  }
 
