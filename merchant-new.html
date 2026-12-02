@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#064e35">
+<title>QuickBasket | Merchant Dashboard</title>
+<style>
+:root{--deep:#064e35;--green:#079653;--lime:#b8f36b;--yellow:#ffd84d;--bg:#f4f7f3;--ink:#17251d;--muted:#68766d;--line:#e5ece6;--red:#dc3545}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button{border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+input,select,textarea{width:100%;padding:13px;margin:7px 0 14px;border:1px solid #d8e1d9;border-radius:11px;font-size:15px;background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #07965318}
+label{font-size:13px;font-weight:700;color:#435249}
+header{background:linear-gradient(130deg,var(--deep),#078d50);color:white;padding:22px 16px 25px;border-radius:0 0 26px 26px;box-shadow:0 8px 25px #064e3520}
+.header-inner{max-width:1050px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:54px;height:54px;border-radius:17px;background:#fff;color:var(--deep);display:grid;place-items:center;font-size:29px;box-shadow:0 4px 12px #0002}
+.brand h1{font-size:27px;letter-spacing:-.7px}.brand h1 span{color:var(--lime)}
+.brand p{font-size:12px;color:#d9f3e3;margin-top:4px}
+.header-right{text-align:right}.dashboard-label{display:inline-block;padding:7px 12px;border:1px solid #ffffff50;border-radius:30px;font-size:10px;letter-spacing:1.5px;font-weight:800}
+#loggedInPhone{font-size:12px;margin-top:9px;color:#e1f5e8}
+.logout{background:#ffffff1c;color:white;border:1px solid #ffffff55;margin-top:9px;padding:8px 13px}
+.container{max-width:1050px;margin:20px auto;padding:0 15px}
+.welcome{background:linear-gradient(110deg,#fff,#f0faef);border:1px solid #e0eee2;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.welcome h2{font-size:20px;margin-bottom:7px}.welcome p{color:var(--muted);font-size:14px;line-height:1.5}
+.badge{display:inline-block;padding:7px 12px;border-radius:30px;background:#e4f7e9;color:#087c45;font-size:12px;font-weight:800;white-space:nowrap}
+.card{background:#fff;padding:19px;border:1px solid var(--line);border-radius:18px;margin-bottom:16px;box-shadow:0 4px 16px #173b2010}
+.card h3{color:var(--deep);font-size:17px;margin-bottom:15px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:#f0f8f1;padding:16px;border-radius:14px;border:1px solid #e2f0e4}
+.stat p{font-size:12px;color:#617067}.stat h2{font-size:27px;color:var(--deep);margin-top:7px}
+.grid-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.primary{background:linear-gradient(120deg,var(--deep),var(--green));color:white}
+.secondary{background:#edf4ee;color:var(--deep)}
+.full{width:100%}
+.product{display:flex;gap:13px;align-items:center;border:1px solid var(--line);padding:12px;border-radius:14px;margin:10px 0;background:#fff}
+.product-thumb{width:66px;height:66px;border-radius:12px;background:#f0f6ef;display:grid;place-items:center;overflow:hidden;flex-shrink:0;color:#7b8c7f;font-size:25px}
+.product-thumb img{width:100%;height:100%;object-fit:cover}
+.product-info{flex:1;min-width:0}.product-info h4{font-size:15px;overflow-wrap:anywhere}.product-info p{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.4}
+.product-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.edit{background:#fff2cf;color:#8a5a00;padding:8px 11px}.delete{background:#ffebed;color:#b42332;padding:8px 11px}
+.small{font-size:12px;color:var(--muted);line-height:1.5}
+.empty{text-align:center;color:#839087;padding:22px 8px;font-size:14px}
+.status-note{background:#fff8df;color:#775b0a;border:1px solid #f3e4a8;padding:11px 13px;border-radius:12px;font-size:12px;line-height:1.5;margin-top:12px}
+#merchantLogin{position:fixed;inset:0;background:linear-gradient(145deg,#eaf5ec,#f7faf7);z-index:99;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
+.login-box{background:#fff;padding:25px;border-radius:23px;width:100%;max-width:390px;text-align:center;box-shadow:0 18px 55px #123a2020;border:1px solid #e4eee5}
+.login-logo{width:65px;height:65px;background:linear-gradient(130deg,var(--deep),var(--green));border-radius:20px;margin:0 auto 13px;display:grid;place-items:center;font-size:34px}
+.login-box h2{color:var(--deep);font-size:22px}.login-box>p{font-size:13px;color:var(--muted);margin-top:8px}
+.login-tabs{display:flex;gap:8px;margin:20px 0 16px;background:#f0f4f0;padding:5px;border-radius:13px}
+.login-tabs button{flex:1;background:transparent;color:#536158}.login-tabs button.active{background:var(--deep);color:white}
+#loginMessage{font-size:13px;line-height:1.5;margin-top:12px;overflow-wrap:anywhere}
+footer{text-align:center;padding:18px;color:#839087;font-size:12px}
+.hidden{display:none!important}
+@media(max-width:650px){.header-inner{align-items:flex-start}.brand h1{font-size:23px}.logo{width:48px;height:48px}.dashboard-label{font-size:9px}.grid-two{grid-template-columns:1fr}.welcome{align-items:flex-start;flex-direction:column}.stats{gap:8px}.stat{padding:13px 9px}.stat h2{font-size:23px}.card{padding:15px}}
+</style>
+</head>
+<body>
+
+<div id="merchantLogin">
+ <div class="login-box">
+  <div class="login-logo">🛒</div>
+  <h2>QuickBasket Merchant</h2>
+  <p>Manage your shop. Reach more local customers.</p>
+  <div class="login-tabs">
+   <button id="loginTab" class="active" onclick="showLoginMode('login')">Login</button>
+   <button id="registerTab" onclick="showLoginMode('register')">Register</button>
+  </div>
+  <label for="merchantPhone" style="display:block;text-align:left">Mobile Number</label>
+  <input id="merchantPhone" type="tel" maxlength="10" inputmode="numeric" placeholder="10 digit mobile number">
+  <label for="merchantPassword" style="display:block;text-align:left">Password</label>
+  <input id="merchantPassword" type="password" placeholder="Enter password">
+  <div id="confirmWrap" class="hidden">
+   <label for="confirmPassword" style="display:block;text-align:left">Confirm Password</label>
+   <input id="confirmPassword" type="password" placeholder="Re-enter password">
+  </div>
+  <button class="primary full" id="authButton" onclick="handleMerchantAuth()">Login</button>
+  <p id="loginMessage" role="status"></p>
+  <p class="small" style="margin-top:14px">Password कमीत कमी 6 अक्षरांचा असावा.</p>
+ </div>
+</div>
+
+<header>
+ <div class="header-inner">
+  <div class="brand">
+   <div class="logo">🛒</div>
+   <div><h1>Quick<span>Basket</span></h1><p>Your Local Market, Now Online!</p></div>
+  </div>
+  <div class="header-right">
+   <div class="dashboard-label">MERCHANT DASHBOARD</div>
+   <p id="loggedInPhone"></p>
+   <button class="logout" onclick="merchantLogout()">Logout</button>
+  </div>
+ </div>
+</header>
+
+<main class="container">
+ <section class="card welcome">
+  <div><h2>👋 Welcome to your shop dashboard</h2><p>Update your shop details, manage products and keep your stock up to date.</p></div>
+  <span class="badge" id="shopStatus">Shop not registered</span>
+ </section>
+
+ <section class="card">
+  <h3>📊 Business Overview</h3>
+  <div class="stats">
+   <div class="stat"><p>📦 My Products</p><h2 id="totalProducts">0</h2></div>
+   <div class="stat"><p>🛒 My Orders</p><h2 id="totalOrders">0</h2></div>
+   <div class="stat"><p>🏪 Shop Status</p><h2 id="shopStatusSmall" style="font-size:16px">Pending</h2></div>
+  </div>
+  <p class="small" style="margin-top:12px">Shop approval and order assignment will be managed through the QuickBasket Admin system.</p>
+ </section>
+
+ <div class="grid-two">
+  <section class="card">
+   <h3>🏪 Shop Registration</h3>
+   <label>Shop Name</label><input id="shopName" placeholder="Enter shop name">
+   <label>Owner Name</label><input id="ownerName" placeholder="Enter owner name">
+   <label>Shop Mobile Number</label><input id="shopPhone" type="tel" maxlength="10" inputmode="numeric" placeholder="10 digit mobile number">
+   <label>Shop Address</label><textarea id="shopAddress" rows="3" placeholder="Area, street and shop address"></textarea>
+   <button class="primary full" id="saveShopButton" onclick="registerShop()">Save / Update Shop</button>
+   <p id="registrationMessage" class="small" style="margin-top:10px"></p>
+  </section>
+
+  <section class="card">
+   <h3>➕ Add / Update Product</h3>
+   <label>Product Name</label><input id="productName" placeholder="e.g. Aashirvaad Atta 5 kg">
+   <label>Product Price (₹)</label><input id="productPrice" type="number" min="0.01" step="0.01" placeholder="Enter selling price">
+   <label>Category</label>
+   <select id="productCategory">
+    <option value="Grocery">Grocery</option><option value="Fruits">Fruits</option><option value="Vegetables">Vegetables</option><option value="Bakery">Bakery</option><option value="Dairy">Dairy</option>
+   </select>
+   <label>Stock Quantity</label><input id="productStock" type="number" min="0" step="1" placeholder="Available stock">
+   <label>Product Photo URL (optional)</label><input id="productImage" type="url" placeholder="Paste image URL (https://...)">
+   <p class="small" style="margin:-6px 0 12px">Use a clear photo of the actual product. Image upload from phone will be added later.</p>
+   <button class="primary full" id="saveProductButton" onclick="addProduct()">Add Product</button>
+   <button class="secondary full hidden" id="cancelEditButton" onclick="cancelEdit()" style="margin-top:8px">Cancel Edit</button>
+  </section>
+ </div>
+
+ <section class="card">
+  <h3>📦 My Products</h3>
+  <input id="productSearch" placeholder="🔍 Search your products..." oninput="showProducts()">
+  <div id="productList"><p class="empty">Loading your products...</p></div>
+ </section>
+
+ <section class="card">
+  <h3>🛒 My Orders</h3>
+  <div id="orderList"><p class="empty">Orders will appear here when Admin assigns orders to your shop.</p></div>
+  <div class="status-note">Note: Delivery partner selection and payment handling are not part of the Merchant Dashboard. These will be managed separately by QuickBasket.</div>
+ </section>
+</main>
+
+<footer><strong>🛒 QuickBasket</strong><br>Your Local Market, Now Online!<br>© 2026 QuickBasket</footer>
+
+<script src="https://www.gstatic.com/firebasejs/13.3.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.3.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+ apiKey:"AIzaSyDwKRpBbQVSt8CZ4MoyZfcfPquTiYVbu8M",
+ authDomain:"quickbasket-cb79e.firebaseapp.com",
+ projectId:"quickbasket-cb79e",
+ storageBucket:"quickbasket-cb79e.firebasestorage.app",
+ messagingSenderId:"1072999983840",
+ appId:"1:1072999983840:web:e66754d5b888aea97ebe85"
+};
+
+if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.firestore();
+
+let products=[];
+let shop=null;
+let editingId=null;
+let currentMerchantUid=null;
+let authMode="login";
+let productUnsubscribe=null;
+let orderUnsubscribe=null;
+
+function getMerchantEmail(phone){return "91"+phone+"@merchant.quickbasket.invalid";}
+
+function showLoginMode(mode){
+ authMode=mode;
+ document.getElementById("loginMessage").innerText="";
+ document.getElementById("loginTab").classList.toggle("active",mode==="login");
+ document.getElementById("registerTab").classList.toggle("active",mode==="register");
+ document.getElementById("confirmWrap").classList.toggle("hidden",mode!=="register");
+ document.getElementById("authButton").innerText=mode==="login"?"Login":"Create Merchant Account";
+}
+
+async function handleMerchantAuth(){
+ const phone=document.getElementById("merchantPhone").value.trim();
+ const password=document.getElementById("merchantPassword").value;
+ const confirmPassword=document.getElementById("confirmPassword").value;
+ const message=document.getElementById("loginMessage");
+ const button=document.getElementById("authButton");
+ if(!/^[6-9][0-9]{9}$/.test(phone)){message.innerText="योग्य 10 अंकी मोबाईल नंबर टाका.";return;}
+ if(password.length<6){message.innerText="Password कमीत कमी 6 अक्षरांचा असावा.";return;}
+ if(authMode==="register"&&password!==confirmPassword){message.innerText="दोन्ही Password जुळत नाहीत.";return;}
+ button.disabled=true;message.innerText="Please wait...";
+ try{
+  const email=getMerchantEmail(phone);
+  if(authMode==="register"){
+   const credential=await auth.createUserWithEmailAndPassword(email,password);
+   await db.collection("merchants").doc(credential.user.uid).set({
+    uid:credential.user.uid,phone:phone,createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+    approvalStatus:"pending",accountType:"merchant"
+   },{merge:true});
+   message.innerText="Account तयार झाले. आता दुकानाची माहिती भरा.";
+  }else{
+   await auth.signInWithEmailAndPassword(email,password);
+   message.innerText="Login successful!";
+  }
+ }catch(error){
+  let msg=error.message;
+  if(error.code==="auth/email-already-in-use")msg="हा मोबाईल नंबर आधीच Registered आहे. Login करा.";
+  else if(error.code==="auth/invalid-credential"||error.code==="auth/wrong-password"||error.code==="auth/user-not-found")msg="मोबाईल नंबर किंवा Password चुकीचा आहे.";
+  else if(error.code==="auth/weak-password")msg="Password अधिक मजबूत ठेवा.";
+  else if(error.code==="auth/too-many-requests")msg="खूप प्रयत्न झाले. थोड्या वेळाने पुन्हा प्रयत्न करा.";
+  else if(error.code==="permission-denied")msg="Firebase Firestore Rules मुळे access मिळत नाही. Rules तपासावे लागतील.";
+  message.innerText=msg;
+ }finally{button.disabled=false;}
+}
+
+auth.onAuthStateChanged(async user=>{
+ if(user){
+  if(!user.email||!user.email.endsWith("@merchant.quickbasket.invalid")){await auth.signOut();return;}
+  currentMerchantUid=user.uid;
+  const phone=user.email.replace("@merchant.quickbasket.invalid","").replace(/^91/,"");
+  document.getElementById("loggedInPhone").innerText="Merchant Mobile: "+phone;
+  document.getElementById("merchantLogin").style.display="none";
+  await loadMerchantData();
+ }else{
+  currentMerchantUid=null;products=[];shop=null;
+  stopListeners();
+  document.getElementById("merchantLogin").style.display="flex";
+  document.getElementById("productList").innerHTML='<p class="empty">Please login to view products.</p>';
+ }
+});
+
+function stopListeners(){
+ if(productUnsubscribe){productUnsubscribe();productUnsubscribe=null;}
+ if(orderUnsubscribe){orderUnsubscribe();orderUnsubscribe=null;}
+}
+
+async function loadMerchantData(){
+ if(!currentMerchantUid)return;
+ try{
+  const ref=db.collection("merchants").doc(currentMerchantUid);
+  const doc=await ref.get();
+  shop=doc.exists?doc.data():null;
+  if(shop){
+   document.getElementById("shopName").value=shop.name||"";
+   document.getElementById("ownerName").value=shop.owner||"";
+   document.getElementById("shopPhone").value=shop.phone||"";
+   document.getElementById("shopAddress").value=shop.address||"";
+  }
+  updateDashboard();
+  listenProducts();
+  listenOrders();
+ }catch(error){
+  console.error(error);
+  alert("Shop data load झाले नाही. Firebase Firestore Rules तपासा.");
+ }
+}
+
+function listenProducts(){
+ if(productUnsubscribe)productUnsubscribe();
+ productUnsubscribe=db.collection("products").where("merchantUid","==",currentMerchantUid)
+ .onSnapshot(snapshot=>{
+  products=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
+  showProducts();updateDashboard();
+ },error=>{
+  console.error(error);
+  document.getElementById("productList").innerHTML='<p class="empty">Products load झाले नाहीत. Firestore Rules तपासा.</p>';
+ });
+}
+
+function listenOrders(){
+ if(orderUnsubscribe)orderUnsubscribe();
+ orderUnsubscribe=db.collection("orders").where("merchantUid","==",currentMerchantUid)
+ .onSnapshot(snapshot=>{
+  const orders=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
+  document.getElementById("totalOrders").innerText=orders.length;
+  const box=document.getElementById("orderList");
+  if(!orders.length){box.innerHTML='<p class="empty">अजून या दुकानासाठी orders आलेल्या नाहीत.</p>';return;}
+  box.innerHTML=orders.map(o=>`<div class="product"><div class="product-info"><h4>Order #${escapeHTML(o.id)}</h4><p>Status: ${escapeHTML(o.status||"Received")} · Total: ₹${Number(o.total||o.grandTotal||0).toFixed(2)}</p></div></div>`).join("");
+ },error=>{
+  console.warn("Orders listener:",error);
+  document.getElementById("totalOrders").innerText="—";
+  document.getElementById("orderList").innerHTML='<p class="empty">Orders दिसत नाहीत. Order documents मध्ये merchantUid असणे आवश्यक आहे.</p>';
+ });
+}
+
+async function merchantLogout(){
+ if(confirm("तुम्हाला Logout करायचे आहे का?"))await auth.signOut();
+}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+}
+
+async function registerShop(){
+ if(!currentMerchantUid){alert("Please Login First.");return;}
+ const name=document.getElementById("shopName").value.trim();
+ const owner=document.getElementById("ownerName").value.trim();
+ const phone=document.getElementById("shopPhone").value.trim();
+ const address=document.getElementById("shopAddress").value.trim();
+ if(!name||!owner||!/^[6-9][0-9]{9}$/.test(phone)||!address){alert("सर्व माहिती योग्य भरा.");return;}
+ const button=document.getElementById("saveShopButton");
+ button.disabled=true;button.innerText="Saving...";
+ try{
+  const existing=await db.collection("merchants").doc(currentMerchantUid).get();
+  await db.collection("merchants").doc(currentMerchantUid).set({
+   uid:currentMerchantUid,name,owner,phone,address,
+   approvalStatus:existing.exists?(existing.data().approvalStatus||"pending"):"pending",
+   accountType:"merchant",updatedAt:firebase.firestore.FieldValue.serverTimestamp(),
+   ...(existing.exists?{}:{createdAt:firebase.firestore.FieldValue.serverTimestamp()})
+  },{merge:true});
+  shop={...(shop||{}),uid:currentMerchantUid,name,owner,phone,address};
+  document.getElementById("registrationMessage").innerText="Shop details Firestore मध्ये save झाल्या.";
+  updateDashboard();
+  alert("Shop details successfully saved!");
+ }catch(error){
+  console.error(error);alert("Shop save झाले नाही. Firestore Rules तपासा: "+error.message);
+ }finally{button.disabled=false;button.innerText="Save / Update Shop";}
+}
+
+async function addProduct(){
+ if(!currentMerchantUid){alert("Please Login First.");return;}
+ if(!shop||!shop.name){alert("आधी Shop Registration पूर्ण करा.");return;}
+ const name=document.getElementById("productName").value.trim();
+ const priceValue=document.getElementById("productPrice").value;
+ const stockValue=document.getElementById("productStock").value;
+ const price=Number(priceValue),stock=Number(stockValue);
+ const category=document.getElementById("productCategory").value;
+ const imageUrl=document.getElementById("productImage").value.trim();
+ if(!name||priceValue===""||!Number.isFinite(price)||price<=0||stockValue===""||!Number.isInteger(stock)||stock<0){alert("योग्य Product Details भरा.");return;}
+ if(imageUrl&&!/^https:\/\/.+/i.test(imageUrl)){alert("Photo URL https:// ने सुरू होणारा असावा.");return;}
+ const button=document.getElementById("saveProductButton");
+ button.disabled=true;button.innerText="Saving...";
+ const data={name,price,category,stock,imageUrl,merchantUid:currentMerchantUid,shopName:shop.name,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),active:true};
+ try{
+  if(editingId){
+   await db.collection("products").doc(editingId).update(data);
+  }else{
+   data.createdAt=firebase.firestore.FieldValue.serverTimestamp();
+   await db.collection("products").add(data);
+  }
+  cancelEdit();alert("Product Firestore मध्ये save झाला.");
+ }catch(error){
+  console.error(error);alert("Product save झाला नाही. Firestore Rules तपासा: "+error.message);
+ }finally{button.disabled=false;button.innerText=editingId?"Update Product":"Add Product";}
+}
+
+function showProducts(){
+ const box=document.getElementById("productList");
+ const search=document.getElementById("productSearch").value.toLowerCase().trim();
+ const filtered=products.filter(p=>(p.name||"").toLowerCase().includes(search));
+ if(!filtered.length){box.innerHTML='<p class="empty">तुमचे products येथे दिसतील. पहिला product add करा.</p>';return;}
+ box.innerHTML=filtered.map(p=>{
+  const image=p.imageUrl?`<img src="${escapeHTML(p.imageUrl)}" alt="${escapeHTML(p.name)}" onerror="this.parentElement.innerHTML='🛒'">`:"🛒";
+  return `<div class="product"><div class="product-thumb">${image}</div><div class="product-info"><h4>${escapeHTML(p.name)}</h4><p>${escapeHTML(p.category)} · ₹${Number(p.price||0).toFixed(2)} · Stock: ${Number(p.stock||0)}</p><div class="product-actions"><button class="edit" onclick="editProduct('${p.id}')">✏️ Edit</button><button class="delete" onclick="deleteProduct('${p.id}')">🗑️ Delete</button></div></div></div>`;
+ }).join("");
+}
+
+function editProduct(id){
+ const p=products.find(x=>x.id===id);if(!p)return;
+ document.getElementById("productName").value=p.name||"";
+ document.getElementById("productPrice").value=p.price??"";
+ document.getElementById("productCategory").value=p.category||"Grocery";
+ document.getElementById("productStock").value=p.stock??"";
+ document.getElementById("productImage").value=p.imageUrl||"";
+ editingId=id;
+ document.getElementById("saveProductButton").innerText="Update Product";
+ document.getElementById("cancelEditButton").classList.remove("hidden");
+ document.getElementById("productName").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+function cancelEdit(){
+ editingId=null;clearProductForm();
+ document.getElementById("saveProductButton").innerText="Add Product";
+ document.getElementById("cancelEditButton").classList.add("hidden");
+}
+
+async function deleteProduct(id){
+ if(!confirm("हा Product Delete करायचा आहे का?"))return;
+ try{await db.collection("products").doc(id).delete();}
+ catch(error){console.error(error);alert("Delete झाले नाही. Firestore Rules तपासा: "+error.message);}
+}
+
+function clearProductForm(){
+ ["productName","productPrice","productStock","productImage"].forEach(id=>document.getElementById(id).value="");
+ document.getElementById("productCategory").value="Grocery";
+}
+
+function updateDashboard(){
+ document.getElementById("totalProducts").innerText=products.length;
+ const registered=!!(shop&&shop.name);
+ const status=shop?.approvalStatus==="approved"?"Approved":registered?"Pending Approval":"Not Registered";
+ document.getElementById("shopStatus").innerText=status;
+ document.getElementById("shopStatusSmall").innerText=status;
+}
+</script>
+</body>
+</html>
