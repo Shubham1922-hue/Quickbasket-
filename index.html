@@ -3,301 +3,61 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#075b36">
 <title>QuickBasket | Your Local Market</title>
 
 <style>
-*{
- box-sizing:border-box;
- margin:0;
- padding:0;
-}
-
-body{
- font-family:Arial,sans-serif;
- background:#f3f6f4;
- color:#222;
-}
-
-header{
- background:linear-gradient(135deg,#075b36,#079653);
- color:white;
- padding:15px;
- position:sticky;
- top:0;
- z-index:10;
- box-shadow:0 2px 10px #0002;
-}
-
-.header-top{
- display:flex;
- align-items:center;
- justify-content:space-between;
- flex-wrap:wrap;
- gap:10px;
-}
-
-.logo{
- font-size:23px;
- font-weight:bold;
-}
-
-.header-buttons{
- display:flex;
- gap:8px;
-}
-
-button{
- cursor:pointer;
- border:none;
- border-radius:8px;
- padding:10px 14px;
- font-weight:bold;
-}
-
-.header-buttons button{
- background:white;
- color:#087c45;
-}
-
-.dashboard-title{
- font-size:13px;
- margin-top:6px;
- opacity:.9;
-}
-
-.container{
- max-width:1100px;
- margin:auto;
- padding:15px;
-}
-
-.hero{
- background:linear-gradient(120deg,#e0f8e9,#b9edcd);
- padding:25px;
- border-radius:15px;
- margin-bottom:18px;
-}
-
-.hero h2{
- color:#075b36;
- font-size:25px;
- margin-bottom:8px;
-}
-
-.hero p{
- color:#35644a;
-}
-
-.search-box{
- width:100%;
- padding:14px;
- border:1px solid #ddd;
- border-radius:10px;
- margin-bottom:15px;
- font-size:15px;
- outline:none;
-}
-
-.categories{
- display:flex;
- gap:9px;
- overflow-x:auto;
- padding-bottom:12px;
- margin-bottom:10px;
-}
-
-.category{
- white-space:nowrap;
- background:white;
- color:#087c45;
- border:1px solid #bde5cc;
-}
-
-.category.active{
- background:#087c45;
- color:white;
-}
-
-.section-title{
- margin:15px 0;
- color:#174d32;
-}
-
-.product-grid{
- display:grid;
- grid-template-columns:repeat(auto-fill,minmax(155px,1fr));
- gap:13px;
-}
-
-.product{
- background:white;
- padding:13px;
- border-radius:13px;
- box-shadow:0 2px 8px #0000000c;
- display:flex;
- flex-direction:column;
- gap:8px;
-}
-
-.product-image{
- height:90px;
- background:#eff9f1;
- border-radius:10px;
- display:flex;
- justify-content:center;
- align-items:center;
- font-size:48px;
-}
-
-.product h4{
- font-size:15px;
-}
-
-.product p{
- font-size:12px;
- color:#777;
-}
-
-.price{
- color:#087c45;
- font-weight:bold;
- font-size:17px;
-}
-
-.primary{
- background:#087c45;
- color:white;
- width:100%;
-}
-
-.quantity-control{
- display:flex;
- align-items:center;
- justify-content:space-between;
- background:#e7f7ed;
- border-radius:8px;
- padding:5px;
-}
-
-.quantity-control button{
- background:#087c45;
- color:white;
- font-size:18px;
- padding:5px 13px;
-}
-
-.quantity-control b{
- font-size:17px;
- color:#087c45;
-}
-
-.empty{
- text-align:center;
- padding:30px;
- color:#888;
-}
-
-footer{
- text-align:center;
- padding:25px;
- color:#777;
- font-size:13px;
-}
-
-/* MODALS */
-
-.modal{
- display:none;
- position:fixed;
- inset:0;
- background:#0008;
- z-index:50;
- padding:15px;
- overflow:auto;
-}
-
-.modal-content{
- background:white;
- max-width:450px;
- margin:50px auto;
- padding:20px;
- border-radius:15px;
-}
-
-.modal-header{
- display:flex;
- justify-content:space-between;
- align-items:center;
- margin-bottom:15px;
-}
-
-.close{
- background:#eee;
- color:#333;
-}
-
-.cart-item{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:10px;
- border-bottom:1px solid #eee;
- padding:12px 0;
-}
-
-.cart-item p{
- color:#777;
- font-size:13px;
- margin-top:5px;
-}
-
-.qty{
- display:flex;
- align-items:center;
- gap:8px;
-}
-
-.qty button{
- background:#e4f5e9;
- color:#087c45;
- padding:6px 10px;
-}
-
-.cart-total{
- display:flex;
- justify-content:space-between;
- font-size:19px;
- font-weight:bold;
- margin:20px 0;
-}
-
-.form-input{
- width:100%;
- padding:12px;
- margin:7px 0;
- border:1px solid #ddd;
- border-radius:8px;
- font-size:15px;
-}
-
-.full-btn{
- width:100%;
- background:#087c45;
- color:white;
- margin-top:10px;
-}
-
-.small-text{
- color:#777;
- font-size:12px;
-}
-
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f3f6f4;color:#222}
+header{background:linear-gradient(135deg,#075b36,#079653);color:white;padding:15px;position:sticky;top:0;z-index:10;box-shadow:0 2px 10px #0002}
+.header-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.logo{font-size:23px;font-weight:bold}
+.header-buttons{display:flex;gap:8px;flex-wrap:wrap}
+button{cursor:pointer;border:none;border-radius:8px;padding:10px 14px;font-weight:bold}
+.header-buttons button{background:white;color:#087c45}
+.dashboard-title{font-size:13px;margin-top:6px;opacity:.9}
+.container{max-width:1100px;margin:auto;padding:15px}
+.hero{background:linear-gradient(120deg,#e0f8e9,#b9edcd);padding:25px;border-radius:15px;margin-bottom:18px}
+.hero h2{color:#075b36;font-size:25px;margin-bottom:8px}
+.hero p{color:#35644a}
+.search-box{width:100%;padding:14px;border:1px solid #ddd;border-radius:10px;margin-bottom:15px;font-size:15px;outline:none}
+.categories{display:flex;gap:9px;overflow-x:auto;padding-bottom:12px;margin-bottom:10px}
+.category{white-space:nowrap;background:white;color:#087c45;border:1px solid #bde5cc}
+.category.active{background:#087c45;color:white}
+.section-title{margin:15px 0;color:#174d32}
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:13px}
+.product{background:white;padding:13px;border-radius:13px;box-shadow:0 2px 8px #0000000c;display:flex;flex-direction:column;gap:8px;min-width:0}
+.product-image{height:115px;background:#eff9f1;border-radius:10px;display:flex;justify-content:center;align-items:center;font-size:42px;overflow:hidden}
+.product-image img{width:100%;height:100%;object-fit:contain}
+.product h4{font-size:15px;overflow-wrap:anywhere}
+.product p{font-size:12px;color:#777;line-height:1.4}
+.price{color:#087c45;font-weight:bold;font-size:17px}
+.primary{background:#087c45;color:white;width:100%}
+.quantity-control{display:flex;align-items:center;justify-content:space-between;background:#e7f7ed;border-radius:8px;padding:5px}
+.quantity-control button{background:#087c45;color:white;font-size:18px;padding:5px 13px}
+.quantity-control b{font-size:17px;color:#087c45}
+.empty{text-align:center;padding:30px;color:#888;grid-column:1/-1}
+footer{text-align:center;padding:25px;color:#777;font-size:13px}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:50;padding:15px;overflow:auto}
+.modal-content{background:white;max-width:450px;margin:50px auto;padding:20px;border-radius:15px}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;gap:10px}
+.close{background:#eee;color:#333}
+.cart-item{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #eee;padding:12px 0}
+.cart-item p{color:#777;font-size:13px;margin-top:5px}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{background:#e4f5e9;color:#087c45;padding:6px 10px}
+.cart-total{display:flex;justify-content:space-between;font-size:19px;font-weight:bold;margin:20px 0}
+.form-input{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:8px;font-size:15px}
+.full-btn{width:100%;background:#087c45;color:white;margin-top:10px}
+.small-text{color:#777;font-size:12px;line-height:1.5}
+.order-card{border:1px solid #e1e9e3;padding:14px;margin:12px 0;border-radius:11px}
+.order-card p{font-size:13px;color:#555;margin-top:6px;line-height:1.5}
+.shop-label{font-size:11px;color:#557263;background:#edf7ef;padding:5px 8px;border-radius:20px;display:inline-block}
 @media(max-width:450px){
- .logo{font-size:20px}
- .product-grid{
-  grid-template-columns:repeat(2,minmax(0,1fr));
- }
- .hero h2{font-size:21px}
+.logo{font-size:20px}
+.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hero h2{font-size:21px}
+.modal-content{margin:20px auto}
 }
 </style>
 </head>
@@ -305,255 +65,186 @@ footer{
 <body>
 
 <header>
- <div class="header-top">
-
-  <div>
-   <div class="logo">🛒 QuickBasket</div>
-   <div class="dashboard-title">Customer Dashboard</div>
-  </div>
-
-  <div class="header-buttons">
-
-   <button id="customerAccountBtn" onclick="openLogin()">Login</button>
-
-   <button onclick="openMyOrders()">📦 My Orders</button>
-
-   <button onclick="openCart()">🛒 Cart <span id="cartCount">0</span></button>
-
+<div class="header-top">
+<div>
+<div class="logo">🛒 QuickBasket</div>
+<div class="dashboard-title">Customer Dashboard</div>
 </div>
 
- </div>
+<div class="header-buttons">
+<button id="customerAccountBtn" onclick="openLogin()">Login</button>
+<button onclick="openMyOrders()">📦 My Orders</button>
+<button onclick="openCart()">🛒 Cart <span id="cartCount">0</span></button>
+</div>
+</div>
 </header>
 
 <div class="container">
 
- <section class="hero">
-  <h2>Your Local Market, Now Online!</h2>
-  <p>Shop groceries and daily essentials from your local stores.</p>
- </section>
+<section class="hero">
+<h2>Your Local Market, Now Online!</h2>
+<p>Shop groceries and daily essentials from your local stores.</p>
+</section>
 
- <input
-  type="text"
-  class="search-box"
-  id="search"
-  placeholder="🔍 Search products..."
-  oninput="renderProducts()"
- >
+<input type="text" class="search-box" id="search"
+placeholder="🔍 Search products..." oninput="renderProducts()">
 
- <div class="categories" id="categories"></div>
-<!-- SPECIAL OFFERS -->
+<div class="categories" id="categories"></div>
 
-<div style="margin:20px 0;">
+<h3 class="section-title">🛍️ All Products</h3>
 
- <h2 style="color:#075b36;margin-bottom:12px;">
-  
-
- </div>
+<div class="product-grid" id="productList">
+<p class="empty">Loading products...</p>
 </div>
- <h3 class="section-title">🛍️ All Products</h3>
-
- <div class="product-grid" id="productList"></div>
 
 </div>
 
 <footer>
- <b>QuickBasket</b>
- <p>Your Local Market, Now Online!</p>
+<b>QuickBasket</b>
+<p>Your Local Market, Now Online!</p>
 </footer>
 
 <!-- CART MODAL -->
 
 <div class="modal" id="cartModal">
- <div class="modal-content">
+<div class="modal-content">
 
-  <div class="modal-header">
-   <h2>🛒 Your Cart</h2>
-   <button class="close" onclick="closeCart()">✕</button>
-  </div>
+<div class="modal-header">
+<h2>🛒 Your Cart</h2>
+<button class="close" onclick="closeCart()">✕</button>
+</div>
 
-  <div id="cartItems"></div>
-<!-- CART OFFERS -->
+<div id="cartItems"></div>
 
-<div style="background:#e8f7ed;padding:15px;border-radius:12px;margin:15px 0;">
+<div class="cart-total">
+<span>Subtotal</span>
+<span id="cartTotal">₹0</span>
+</div>
 
- <h3 style="color:#087c45;">🎉 Special Cart Offers</h3>
-
- <p style="margin:10px 0;">🛒 Grocery Shopping वर 10% OFF</p>
-
- <p style="font-weight:bold;color:#087c45;">
- Coupon Code: QUICK10
- </p>
-
- <p style="font-size:12px;color:#666;">
- Apply coupon at checkout and save!
- </p>
+<button class="full-btn" onclick="checkout()">Proceed to Checkout</button>
 
 </div>
-  <div class="cart-total">
-   <span>Total</span>
-   <span id="cartTotal">₹0</span>
-  </div>
-
-  <button class="full-btn" onclick="checkout()">
-   Proceed to Checkout
-  </button>
-
- </div>
 </div>
 
 <!-- LOGIN MODAL -->
 
 <div class="modal" id="loginModal">
- <div class="modal-content">
+<div class="modal-content">
 
-  <div class="modal-header">
-   <h2>Customer Login</h2>
-   <button class="close" onclick="closeLogin()">✕</button>
-  </div>
-
-  <input
-   type="text"
-   id="customerName"
-   class="form-input"
-   placeholder="Your Name"
-  >
-
-  <input
-   type="tel"
-   id="customerMobile"
-   class="form-input"
-   placeholder="Mobile Number"
-   maxlength="10"
-  >
-
-  <input
-   type="email"
-   id="customerEmail"
-   class="form-input"
-   placeholder="Email Address"
-  >
-
-  <input
-   type="password"
-   id="customerPassword"
-   class="form-input"
-   placeholder="Password (Minimum 6 characters)"
-  >
-
-  <button class="full-btn" onclick="registerCustomer()">
-   Create Account
-  </button>
-
-  <button class="full-btn" onclick="loginCustomer()">
-   Login
-  </button>
-
- </div>
+<div class="modal-header">
+<h2>Customer Account</h2>
+<button class="close" onclick="closeLogin()">✕</button>
 </div>
+
+<input type="text" id="customerName" class="form-input" placeholder="Your Name">
+
+<input type="tel" id="customerMobile" class="form-input"
+placeholder="Mobile Number" maxlength="10" inputmode="numeric">
+
+<input type="email" id="customerEmail" class="form-input" placeholder="Email Address">
+
+<input type="password" id="customerPassword" class="form-input"
+placeholder="Password (Minimum 6 characters)">
+
+<button class="full-btn" onclick="registerCustomer()">Create Account</button>
+
+<button class="full-btn" onclick="loginCustomer()">Login</button>
+
+<p class="small-text" id="loginMessage" style="margin-top:10px"></p>
+
+</div>
+</div>
+
 <!-- MY ORDERS MODAL -->
 
 <div class="modal" id="myOrdersModal">
- <div class="modal-content">
+<div class="modal-content">
 
-  <div class="modal-header">
-   <h2>📦 My Orders</h2>
-   <button class="close" onclick="closeMyOrders()">✕</button>
-  </div>
-
-  <div id="myOrdersList"></div>
-
- </div>
+<div class="modal-header">
+<h2>📦 My Orders</h2>
+<button class="close" onclick="closeMyOrders()">✕</button>
 </div>
+
+<div id="myOrdersList">
+<p class="empty">Loading your orders...</p>
+</div>
+
+</div>
+</div>
+
 <!-- CHECKOUT MODAL -->
 
 <div class="modal" id="checkoutModal">
- <div class="modal-content">
+<div class="modal-content">
 
-  <div class="modal-header">
-   <h2>📦 Checkout</h2>
-   <button class="close" onclick="closeCheckout()">✕</button>
-  </div>
+<div class="modal-header">
+<h2>📦 Checkout</h2>
+<button class="close" onclick="closeCheckout()">✕</button>
+</div>
 
-  <input
-   type="text"
-   id="deliveryName"
-   class="form-input"
-   placeholder="Customer Name"
-  >
+<input type="text" id="deliveryName" class="form-input" placeholder="Customer Name">
 
-  <input
-   type="tel"
-   id="deliveryMobile"
-   class="form-input"
-   placeholder="Mobile Number"
-   maxlength="10"
-  >
+<input type="tel" id="deliveryMobile" class="form-input"
+placeholder="Mobile Number" maxlength="10" inputmode="numeric">
 
-  <textarea
-   id="deliveryAddress"
-   class="form-input"
-   placeholder="Full Delivery Address"
-   rows="3"
-  ></textarea>
+<textarea id="deliveryAddress" class="form-input"
+placeholder="Full Delivery Address" rows="3"></textarea>
 
-  <h3 id="checkoutTotal">Total: ₹0</h3>
-<div style="margin-top:15px;padding:15px;background:#e8f7ed;border-radius:10px;">
+<div id="checkoutShop" class="small-text" style="margin:8px 0"></div>
 
- <h3 style="color:#087c45;">Payment Method</h3>
+<h3 id="checkoutTotal">Total: ₹0</h3>
 
- <label style="display:block;margin-top:12px;">
-  <input type="radio" name="paymentMethod" value="COD" checked>
-  💵 Cash on Delivery (COD)
- </label>
+<div style="margin-top:15px;padding:15px;background:#e8f7ed;border-radius:10px">
 
- <p style="font-size:12px;color:#666;margin-top:8px;">
-  Pay cash when your order is delivered.
- </p>
+<h3 style="color:#087c45">Payment Method</h3>
+
+<label style="display:block;margin-top:12px">
+<input type="radio" name="paymentMethod" value="COD" checked>
+💵 Cash on Delivery (COD)
+</label>
+
+<p class="small-text" style="margin-top:8px">
+Pay cash when your order is delivered.
+</p>
 
 </div>
-  <button class="full-btn" onclick="placeOrder()">
-   Place Order
-  </button>
 
- </div>
+<button class="full-btn" id="placeOrderButton" onclick="placeOrder()">
+Place Order
+</button>
+
 </div>
+</div>
+
+<!-- FIREBASE SDK -->
+
+<script src="https://www.gstatic.com/firebasejs/13.3.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.3.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore-compat.js"></script>
 
 <script>
 
-/* PRODUCTS */
+/* FIREBASE CONFIG */
 
-const products=[
+const firebaseConfig = {
+apiKey:"AIzaSyDwKRpBbQVSt8CZ4MoyZfcfPquTiYVbu8M",
+authDomain:"quickbasket-cb79e.firebaseapp.com",
+projectId:"quickbasket-cb79e",
+storageBucket:"quickbasket-cb79e.firebasestorage.app",
+messagingSenderId:"1072999983840",
+appId:"1:1072999983840:web:e66754d5b888aea97ebe85"
+};
 
-{id:1,name:"Rice",category:"Grocery",price:60,unit:"1 Kg",emoji:"🍚"},
-{id:2,name:"Wheat Flour",category:"Grocery",price:45,unit:"1 Kg",emoji:"🌾"},
-{id:3,name:"Sugar",category:"Grocery",price:45,unit:"1 Kg",emoji:"🍬"},
-{id:4,name:"Toor Dal",category:"Grocery",price:130,unit:"1 Kg",emoji:"🫘"},
-{id:5,name:"Cooking Oil",category:"Grocery",price:150,unit:"1 Litre",emoji:"🫗"},
-{id:6,name:"Salt",category:"Grocery",price:20,unit:"1 Kg",emoji:"🧂"},
+if(!firebase.apps.length){
+firebase.initializeApp(firebaseConfig);
+}
 
-{id:7,name:"Apple",category:"Fruits",price:120,unit:"1 Kg",emoji:"🍎"},
-{id:8,name:"Banana",category:"Fruits",price:50,unit:"1 Dozen",emoji:"🍌"},
-{id:9,name:"Orange",category:"Fruits",price:80,unit:"1 Kg",emoji:"🍊"},
-{id:10,name:"Grapes",category:"Fruits",price:90,unit:"1 Kg",emoji:"🍇"},
-
-{id:11,name:"Tomato",category:"Vegetables",price:30,unit:"1 Kg",emoji:"🍅"},
-{id:12,name:"Potato",category:"Vegetables",price:30,unit:"1 Kg",emoji:"🥔"},
-{id:13,name:"Onion",category:"Vegetables",price:35,unit:"1 Kg",emoji:"🧅"},
-{id:14,name:"Carrot",category:"Vegetables",price:40,unit:"1 Kg",emoji:"🥕"},
-{id:15,name:"Cauliflower",category:"Vegetables",price:40,unit:"1 Piece",emoji:"🥦"},
-
-{id:16,name:"Bread",category:"Bakery",price:35,unit:"1 Pack",emoji:"🍞"},
-{id:17,name:"Cake",category:"Bakery",price:100,unit:"1 Piece",emoji:"🎂"},
-{id:18,name:"Biscuits",category:"Bakery",price:30,unit:"1 Pack",emoji:"🍪"},
-
-{id:19,name:"Milk",category:"Dairy",price:30,unit:"500 ml",emoji:"🥛"},
-{id:20,name:"Butter",category:"Dairy",price:60,unit:"100 g",emoji:"🧈"},
-{id:21,name:"Curd",category:"Dairy",price:35,unit:"500 g",emoji:"🥣"}
-
-];
-
+const auth=firebase.auth();
+const db=firebase.firestore();
 
 /* DATA */
+
+let products=[];
 
 let cart=JSON.parse(localStorage.getItem("QBCustomerCart")||"[]");
 
@@ -561,543 +252,860 @@ let selectedCategory="All";
 
 let customer=JSON.parse(localStorage.getItem("QBCustomer")||"null");
 
+let productUnsubscribe=null;
+let orderUnsubscribe=null;
+let liveOrders=[];
+
+const categoryList=[
+"All",
+"Grocery",
+"Fruits",
+"Vegetables",
+"Bakery",
+"Dairy"
+];
+
+/* SAFE TEXT */
+
+function safeText(value){
+
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#039;"
+}[c]));
+
+}
+
+function money(value){
+
+return Number(value||0).toFixed(2);
+
+}
 
 /* SAVE CART */
 
 function saveCart(){
 
- localStorage.setItem(
-  "QBCustomerCart",
-  JSON.stringify(cart)
- );
+localStorage.setItem("QBCustomerCart",JSON.stringify(cart));
 
- renderProducts();
- renderCart();
+renderProducts();
+
+renderCart();
 
 }
 
-
 /* CATEGORIES */
-
-const categoryList=[
- "All",
- "Grocery",
- "Fruits",
- "Vegetables",
- "Bakery",
- "Dairy"
-];
 
 function renderCategories(){
 
- document.getElementById("categories").innerHTML=
- categoryList.map(c=>`
+document.getElementById("categories").innerHTML=
 
-  <button
-   class="category ${selectedCategory===c?'active':''}"
-   onclick="selectCategory('${c}')"
-  >
-   ${c}
-  </button>
+categoryList.map(c=>`
 
- `).join("");
+<button class="category ${selectedCategory===c?'active':''}"
+onclick="selectCategory('${c}')">
+
+${c}
+
+</button>
+
+`).join("");
 
 }
 
 function selectCategory(category){
 
- selectedCategory=category;
-
- renderCategories();
- renderProducts();
-
-}
-
-
-/* PRODUCTS DISPLAY */
-
-function renderProducts(){
-
- const search=document
- .getElementById("search")
- .value.toLowerCase();
-
- const filtered=products.filter(p=>
-
-  (selectedCategory==="All"||p.category===selectedCategory)&&
-  p.name.toLowerCase().includes(search)
-
- );
-
- const list=document.getElementById("productList");
-
- if(!filtered.length){
-
-  list.innerHTML='<p class="empty">No products found.</p>';
-
-  return;
-
- }
-
- list.innerHTML=filtered.map(p=>{
-
-  const item=cart.find(c=>c.id===p.id);
-
-  const qty=item ? item.qty : 0;
-
-  return `
-
-   <div class="product">
-
-    <div class="product-image">${p.emoji}</div>
-
-    <h4>${p.name}</h4>
-
-    <p>${p.category} • ${p.unit}</p>
-
-    <div class="price">₹${p.price}</div>
-
-    ${
-     qty===0
-
-     ? `
-       <button
-        class="primary"
-        onclick="addToCart(${p.id})"
-       >
-        + Add to Cart
-       </button>
-     `
-
-     : `
-
-       <div class="quantity-control">
-
-        <button onclick="changeQty(${p.id},-1)">−</button>
-
-        <b>${qty}</b>
-
-        <button onclick="changeQty(${p.id},1)">+</button>
-
-       </div>
-
-     `
-    }
-
-   </div>
-
-  `;
-
- }).join("");
-
-}
-
-
-/* ADD TO CART */
-
-function addToCart(id){
-
- const product=products.find(p=>p.id===id);
-
- if(!product)return;
-
- const item=cart.find(p=>p.id===id);
-
- if(item){
-
-  item.qty++;
-
- }else{
-
-  cart.push({...product,qty:1});
-
- }
-
- saveCart();
-
-}
-
-
-/* CHANGE QUANTITY */
-
-function changeQty(id,change){
-
- const item=cart.find(p=>p.id===id);
-
- if(!item)return;
-
- item.qty+=change;
-
- if(item.qty<=0){
-
-  cart=cart.filter(p=>p.id!==id);
-
- }
-
- saveCart();
-
-}
-
-
-/* CART HTML */
-
-function cartHTML(){
-
- if(!cart.length){
-
-  return '<p class="empty">Your cart is empty.</p>';
-
- }
-
- return cart.map(item=>`
-
-  <div class="cart-item">
-
-   <div>
-
-    <b>${item.emoji} ${item.name}</b>
-
-    <p>₹${item.price} × ${item.qty}</p>
-
-   </div>
-
-   <div class="qty">
-
-    <button onclick="changeQty(${item.id},-1)">−</button>
-
-    ${item.qty}
-
-    <button onclick="changeQty(${item.id},1)">+</button>
-
-   </div>
-
-  </div>
-
- `).join("");
-
-}
-
-
-/* CART UPDATE */
-
-function renderCart(){
-
- document.getElementById("cartItems").innerHTML=cartHTML();
-
- const total=cart.reduce(
-  (sum,item)=>sum+(item.price*item.qty),0
- );
-
- const count=cart.reduce(
-  (sum,item)=>sum+item.qty,0
- );
-
- document.getElementById("cartTotal").innerText="₹"+total;
-
- document.getElementById("cartCount").innerText=count;
-
- document.getElementById("checkoutTotal").innerText="Total: ₹"+total;
-
-}
-
-
-/* OPEN CART */
-
-function openCart(){
-
- renderCart();
-
- document.getElementById("cartModal").style.display="block";
-
-}
-
-function closeCart(){
-
- document.getElementById("cartModal").style.display="none";
-
-}
-
-
-/* LOGIN */
-
-function openLogin(){
-
- document.getElementById("loginModal").style.display="block";
-
-}
-function openMyOrders(){
-  if(!customer){
-    alert("Please login first!");
-    openLogin();
-    return;
-  }
-
-  document.getElementById("myOrdersModal").style.display="block";
-
-  let orders=JSON.parse(localStorage.getItem("QBCustomerOrders")||"[]");
-
-  let myOrders=orders.filter(order =>
-    order.mobile===customer.mobile ||
-    (order.customerUid && order.customerUid===customer.uid)
-  );
-
-  let box=document.getElementById("myOrdersList");
-
-  if(myOrders.length===0){
-    box.innerHTML="<p style='padding:15px;'>No orders found.</p>";
-    return;
-  }
-
-  box.innerHTML=myOrders.reverse().map(order=>`
-    <div style="border:1px solid #ddd;padding:15px;margin:12px 0;border-radius:10px;">
-      <h3 style="color:#087c45;">Order ID: ${order.id}</h3>
-      <p><b>Date:</b> ${order.date}</p>
-      <p><b>Status:</b> ${order.status}</p>
-      <p><b>Total:</b> ₹${order.total}</p>
-      <p><b>Delivery Address:</b> ${order.address}</p>
-    </div>
-  `).join("");
-}
-
-function closeMyOrders(){
-  document.getElementById("myOrdersModal").style.display="none";
- }
-function closeLogin(){
-
- document.getElementById("loginModal").style.display="none";
-
-}
-/* CUSTOMER HEADER NAME */
-
-function updateCustomerHeader(){
-
- const btn=document.getElementById("customerAccountBtn");
-
- if(!btn) return;
-
- if(customer && customer.name){
-
-  btn.innerText="👤 "+customer.name;
-
- }else{
-
-  btn.innerText="Login";
-
- }
-
- }
-/* FIREBASE CUSTOMER REGISTRATION */
-
-async function registerCustomer(){
-
- const name=document.getElementById("customerName").value.trim();
- const mobile=document.getElementById("customerMobile").value.trim();
- const email=document.getElementById("customerEmail").value.trim();
- const password=document.getElementById("customerPassword").value;
-
- if(!name || !/^\d{10}$/.test(mobile) || !email || password.length<6){
-  alert("Please enter valid details. Password must be at least 6 characters.");
-  return;
- }
-
- try{
-
-  const result=await firebase.auth().createUserWithEmailAndPassword(email,password);
-
-  await result.user.updateProfile({
-   displayName:name
-  });
-
-  customer={
-   name:name,
-   mobile:mobile,
-   email:email,
-   uid:result.user.uid
-  };
-
-  localStorage.setItem("QBCustomer",JSON.stringify(customer));
-updateCustomerHeader();
-  alert("Account created successfully!");
-
-  closeLogin();
-
- }catch(error){
-
-  alert(error.message);
-
- }
-
-}
-
-
-/* FIREBASE CUSTOMER LOGIN */
-
-async function loginCustomer(){
-
- const email=document.getElementById("customerEmail").value.trim();
- const password=document.getElementById("customerPassword").value;
-
- if(!email || !password){
-  alert("Enter email and password.");
-  return;
- }
-
- try{
-
-  const result=await firebase.auth().signInWithEmailAndPassword(email,password);
-
-  const oldCustomer=JSON.parse(localStorage.getItem("QBCustomer")||"{}");
-updateCustomerHeader();
-  customer={
-   name:result.user.displayName || email.split("@")[0],
-   mobile:oldCustomer.mobile || "",
-   email:email,
-   uid:result.user.uid
-  };
-
-  localStorage.setItem("QBCustomer",JSON.stringify(customer));
-
-  alert("Welcome "+customer.name+"!");
-
-  closeLogin();
-
- }catch(error){
-
-  alert(error.message);
-
- }
-
-   }
-
-
-/* CHECKOUT */
-
-function checkout(){
-
- if(!cart.length){
-
-  alert("Your cart is empty!");
-
-  return;
-
- }
-
- if(customer){
-
-  document.getElementById("deliveryName").value=customer.name;
-
-  document.getElementById("deliveryMobile").value=customer.mobile;
-
- }
-
- closeCart();
-
- renderCart();
-
- document.getElementById("checkoutModal").style.display="block";
-
-}
-
-function closeCheckout(){
-
- document.getElementById("checkoutModal").style.display="none";
-
-}
-
-
-/* PLACE ORDER */
-async function placeOrder(){
-
- if(!cart.length){
-  alert("Your cart is empty!");
-  return;
- }
-
-const currentUser = firebase.auth().currentUser;
-
-if(!currentUser){
-  alert("Please login again!");
-  openLogin();
-  return;
- }
-
- const name=document.getElementById("deliveryName").value.trim();
- const mobile=document.getElementById("deliveryMobile").value.trim();
- const address=document.getElementById("deliveryAddress").value.trim();
-
- if(!name || !/^\d{10}$/.test(mobile) || !address){
-  alert("Please enter valid name, 10 digit mobile number and address.");
-  return;
- }
-
- const total=cart.reduce(
-  (sum,item)=>sum+(item.price*item.qty),0
- );
-
- const order={
-  id:"QB"+Date.now(),
-  customerUid:currentUser.uid,
-  customerEmail:customer.email,
-  name:name,
-  mobile:mobile,
-  address:address,
-  items:[...cart],
-  total:total,
-  date:new Date().toLocaleString(),
-  status:"Pending",
-  paymentMethod:"COD",
-  paymentStatus:"Pending"
- };
-
- try{
-  await db.collection("orders").doc(order.id).set(order);
-
-  let orders=JSON.parse(
-   localStorage.getItem("QBCustomerOrders")||"[]"
-  );
-
-  orders.push(order);
-
-  localStorage.setItem(
-   "QBCustomerOrders",
-   JSON.stringify(orders)
-  );
-
-  cart=[];
-  saveCart();
-  closeCheckout();
-
-  alert("Order placed successfully! Order ID: "+order.id);
-
- }catch(error){
-  console.error("Order Error:",error);
-  alert("Order Error: "+error.code+" - "+error.message);
- }
-
-  }
-/* INITIAL LOAD */
+selectedCategory=category;
 
 renderCategories();
 
 renderProducts();
 
+}
+
+/* LOAD PRODUCTS FROM FIRESTORE */
+
+function listenProducts(){
+
+if(productUnsubscribe){
+productUnsubscribe();
+}
+
+productUnsubscribe=db.collection("products").onSnapshot(snapshot=>{
+
+products=snapshot.docs.map(doc=>({
+id:doc.id,
+...doc.data()
+})).filter(p=>
+p.active!==false &&
+Number(p.stock||0)>0
+);
+
+cart=cart.map(item=>{
+
+const latest=products.find(p=>p.id===item.id);
+
+return latest?{...latest,qty:item.qty}:item;
+
+}).filter(item=>
+products.some(p=>p.id===item.id)
+);
+
+saveCart();
+
+renderProducts();
+
+},error=>{
+
+console.error("Products load error:",error);
+
+document.getElementById("productList").innerHTML=
+'<p class="empty">Products load होत नाहीत. Firestore Rules मध्ये products read permission तपासा.</p>';
+
+});
+
+}
+
+/* DISPLAY PRODUCTS */
+
+function renderProducts(){
+
+const search=(document.getElementById("search").value||"")
+.toLowerCase().trim();
+
+const filtered=products.filter(p=>
+
+(selectedCategory==="All"||p.category===selectedCategory)&&
+(p.name||"").toLowerCase().includes(search)
+
+);
+
+const list=document.getElementById("productList");
+
+if(!filtered.length){
+
+list.innerHTML=
+'<p class="empty">सध्या Products उपलब्ध नाहीत. दुकानदारांनी Products add केल्यावर येथे दिसतील.</p>';
+
+return;
+
+}
+
+list.innerHTML=filtered.map(p=>{
+
+const item=cart.find(c=>c.id===p.id);
+
+const qty=item?item.qty:0;
+
+const photo=p.imageUrl
+?`<img src="${safeText(p.imageUrl)}" alt="${safeText(p.name)}" onerror="this.style.display='none';this.parentElement.textContent='🛒'">`
+:"🛒";
+
+return `
+
+<div class="product">
+
+<div class="product-image">${photo}</div>
+
+<h4>${safeText(p.name)}</h4>
+
+<p>${safeText(p.category||"")} ${p.shopName?`• ${safeText(p.shopName)}`:""}</p>
+
+<div class="price">₹${money(p.price)}</div>
+
+${qty===0?
+
+`<button class="primary" onclick="addToCart('${safeText(p.id)}')">
++ Add to Cart
+</button>`
+
+:
+
+`<div class="quantity-control">
+
+<button onclick="changeQty('${safeText(p.id)}',-1)">−</button>
+
+<b>${qty}</b>
+
+<button onclick="changeQty('${safeText(p.id)}',1)">+</button>
+
+</div>`
+
+}
+
+</div>
+
+`;
+
+}).join("");
+
+}
+
+/* ADD TO CART */
+
+function addToCart(id){
+
+const product=products.find(p=>p.id===id);
+
+if(!product)return;
+
+if(cart.length && cart[0].merchantUid!==product.merchantUid){
+
+alert("एका Order मध्ये एका दुकानाचेच Products घेता येतील. Cart रिकामा करून दुसऱ्या दुकानातून खरेदी करा.");
+
+return;
+
+}
+
+const item=cart.find(p=>p.id===id);
+
+if(item){
+
+if(item.qty>=Number(product.stock||0)){
+
+alert("या Product चा उपलब्ध Stock संपला आहे.");
+
+return;
+
+}
+
+item.qty++;
+
+}else{
+
+cart.push({...product,qty:1});
+
+}
+
+saveCart();
+
+}
+
+/* CHANGE QUANTITY */
+
+function changeQty(id,change){
+
+const item=cart.find(p=>p.id===id);
+
+if(!item)return;
+
+const product=products.find(p=>p.id===id);
+
+const next=item.qty+change;
+
+if(change>0 && product && next>Number(product.stock||0)){
+
+alert("पुरेसा Stock उपलब्ध नाही.");
+
+return;
+
+}
+
+item.qty=next;
+
+if(item.qty<=0){
+
+cart=cart.filter(p=>p.id!==id);
+
+}
+
+saveCart();
+
+}
+
+/* CART HTML */
+
+function cartHTML(){
+
+if(!cart.length){
+
+return '<p class="empty">Your cart is empty.</p>';
+
+}
+
+return cart.map(item=>`
+
+<div class="cart-item">
+
+<div>
+
+<b>${safeText(item.name)}</b>
+
+<p>₹${money(item.price)} × ${item.qty}</p>
+
+<span class="shop-label">${safeText(item.shopName||"Local Store")}</span>
+
+</div>
+
+<div class="qty">
+
+<button onclick="changeQty('${safeText(item.id)}',-1)">−</button>
+
+${item.qty}
+
+<button onclick="changeQty('${safeText(item.id)}',1)">+</button>
+
+</div>
+
+</div>
+
+`).join("");
+
+}
+
+/* CART UPDATE */
+
+function renderCart(){
+
+document.getElementById("cartItems").innerHTML=cartHTML();
+
+const total=cart.reduce(
+(sum,item)=>sum+(Number(item.price)*item.qty),0
+);
+
+const count=cart.reduce(
+(sum,item)=>sum+item.qty,0
+);
+
+document.getElementById("cartTotal").innerText="₹"+money(total);
+
+document.getElementById("cartCount").innerText=count;
+
+document.getElementById("checkoutTotal").innerText="Total: ₹"+money(total);
+
+document.getElementById("checkoutShop").innerText=
+cart.length?"Shop: "+(cart[0].shopName||"Local Store"):"";
+
+}
+
+/* CART MODAL */
+
+function openCart(){
+
 renderCart();
-updateCustomerHeader();
-</script>
-<script src="https://www.gstatic.com/firebasejs/13.3.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/13.3.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore-compat.js"></script> <script>
-const firebaseConfig = {
-  apiKey: "AIzaSyDwKRpBbQVSt8CZ4MoyZfcfPquTiYVbu8M",
-  authDomain: "quickbasket-cb79e.firebaseapp.com",
-  projectId: "quickbasket-cb79e",
-  storageBucket: "quickbasket-cb79e.firebasestorage.app",
-  messagingSenderId: "1072999983840",
-  appId: "1:1072999983840:web:e66754d5b888aea97ebe85"
+
+document.getElementById("cartModal").style.display="block";
+
+}
+
+function closeCart(){
+
+document.getElementById("cartModal").style.display="none";
+
+}
+
+/* LOGIN MODAL */
+
+function openLogin(){
+
+document.getElementById("loginModal").style.display="block";
+
+}
+
+function closeLogin(){
+
+document.getElementById("loginModal").style.display="none";
+
+}
+
+function closeMyOrders(){
+
+document.getElementById("myOrdersModal").style.display="none";
+
+}
+
+function closeCheckout(){
+
+document.getElementById("checkoutModal").style.display="none";
+
+}
+
+/* CUSTOMER HEADER */
+
+function updateCustomerHeader(){
+
+const btn=document.getElementById("customerAccountBtn");
+
+if(btn){
+
+btn.innerText=customer&&customer.name?
+"👤 "+customer.name:
+"Login";
+
+}
+
+}
+
+/* REGISTER CUSTOMER */
+
+async function registerCustomer(){
+
+const name=document.getElementById("customerName").value.trim();
+
+const mobile=document.getElementById("customerMobile").value.trim();
+
+const email=document.getElementById("customerEmail").value.trim();
+
+const password=document.getElementById("customerPassword").value;
+
+const message=document.getElementById("loginMessage");
+
+if(!name||!/^[6-9][0-9]{9}$/.test(mobile)||!email||password.length<6){
+
+message.innerText="योग्य नाव, 10 अंकी Mobile, Email आणि किमान 6 अक्षरांचा Password भरा.";
+
+return;
+
+}
+
+try{
+
+const result=await auth.createUserWithEmailAndPassword(email,password);
+
+await result.user.updateProfile({
+displayName:name
+});
+
+customer={
+name,
+mobile,
+email,
+uid:result.user.uid
 };
 
-firebase.initializeApp(firebaseConfig);
- const db = firebase.firestore();
- </script>
+localStorage.setItem("QBCustomer",JSON.stringify(customer));
+
+updateCustomerHeader();
+
+startOrderListener(result.user.uid);
+
+alert("Account created successfully!");
+
+closeLogin();
+
+}catch(error){
+
+message.innerText=error.message;
+
+}
+
+}
+
+/* LOGIN CUSTOMER */
+
+async function loginCustomer(){
+
+const email=document.getElementById("customerEmail").value.trim();
+
+const password=document.getElementById("customerPassword").value;
+
+const message=document.getElementById("loginMessage");
+
+if(!email||!password){
+
+message.innerText="Email आणि Password भरा.";
+
+return;
+
+}
+
+try{
+
+const result=await auth.signInWithEmailAndPassword(email,password);
+
+const old=JSON.parse(localStorage.getItem("QBCustomer")||"{}");
+
+customer={
+
+name:result.user.displayName||old.name||email.split("@")[0],
+
+mobile:old.mobile||"",
+
+email,
+
+uid:result.user.uid
+
+};
+
+localStorage.setItem("QBCustomer",JSON.stringify(customer));
+
+updateCustomerHeader();
+
+startOrderListener(result.user.uid);
+
+alert("Welcome "+customer.name+"!");
+
+closeLogin();
+
+}catch(error){
+
+message.innerText=error.message;
+
+}
+
+}
+
+/* CHECKOUT */
+
+function checkout(){
+
+if(!cart.length){
+
+alert("Your cart is empty!");
+
+return;
+
+}
+
+if(!auth.currentUser){
+
+alert("Order देण्यासाठी आधी Login करा.");
+
+openLogin();
+
+return;
+
+}
+
+if(customer){
+
+document.getElementById("deliveryName").value=customer.name||"";
+
+document.getElementById("deliveryMobile").value=customer.mobile||"";
+
+}
+
+closeCart();
+
+renderCart();
+
+document.getElementById("checkoutModal").style.display="block";
+
+}
+
+/* PLACE ORDER */
+
+async function placeOrder(){
+
+if(!cart.length){
+
+alert("Your cart is empty!");
+
+return;
+
+}
+
+const user=auth.currentUser;
+
+if(!user){
+
+alert("Please login again!");
+
+openLogin();
+
+return;
+
+}
+
+const name=document.getElementById("deliveryName").value.trim();
+
+const mobile=document.getElementById("deliveryMobile").value.trim();
+
+const address=document.getElementById("deliveryAddress").value.trim();
+
+if(!name||!/^[6-9][0-9]{9}$/.test(mobile)||!address){
+
+alert("योग्य नाव, 10 अंकी Mobile आणि पूर्ण Address भरा.");
+
+return;
+
+}
+
+const merchantUid=cart[0].merchantUid;
+
+const shopName=cart[0].shopName||"Local Store";
+
+if(!merchantUid||cart.some(item=>item.merchantUid!==merchantUid)){
+
+alert("Cart मध्ये एका दुकानाचेच Products असणे आवश्यक आहे. कृपया Cart तपासा.");
+
+return;
+
+}
+
+const button=document.getElementById("placeOrderButton");
+
+button.disabled=true;
+
+button.innerText="Placing Order...";
+
+const subtotal=cart.reduce(
+(sum,item)=>sum+(Number(item.price)*item.qty),0
+);
+
+const orderId="QB"+Date.now();
+
+const order={
+
+id:orderId,
+
+customerUid:user.uid,
+
+customerEmail:user.email||"",
+
+name,
+
+mobile,
+
+address,
+
+merchantUid,
+
+shopName,
+
+items:cart.map(item=>({
+
+productId:item.id,
+
+name:item.name,
+
+price:Number(item.price),
+
+qty:item.qty,
+
+category:item.category||"",
+
+imageUrl:item.imageUrl||""
+
+})),
+
+subtotal,
+
+total:subtotal,
+
+deliveryFee:0,
+
+date:new Date().toLocaleString("en-IN"),
+
+createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+
+status:"Order Placed",
+
+orderStatus:"Order Placed",
+
+paymentMethod:document.querySelector('input[name="paymentMethod"]:checked')?.value||"COD",
+
+paymentStatus:"Pending"
+
+};
+
+try{
+
+await db.collection("orders").doc(orderId).set(order);
+
+cart=[];
+
+saveCart();
+
+closeCheckout();
+
+alert("Order placed successfully! Order ID: "+orderId);
+
+if(document.getElementById("myOrdersModal").style.display==="block"){
+
+renderMyOrders();
+
+}
+
+}catch(error){
+
+console.error("Order Error:",error);
+
+alert("Order save झाले नाही: "+error.message);
+
+}finally{
+
+button.disabled=false;
+
+button.innerText="Place Order";
+
+}
+
+}
+
+/* LIVE CUSTOMER ORDERS */
+
+function startOrderListener(uid){
+
+if(orderUnsubscribe){
+
+orderUnsubscribe();
+
+}
+
+orderUnsubscribe=db.collection("orders")
+
+.where("customerUid","==",uid)
+
+.onSnapshot(snapshot=>{
+
+liveOrders=snapshot.docs.map(doc=>({
+
+id:doc.id,
+
+...doc.data()
+
+}));
+
+liveOrders.sort((a,b)=>
+
+(b.createdAt?.toMillis?.()||0)-
+(a.createdAt?.toMillis?.()||0)
+
+);
+
+if(document.getElementById("myOrdersModal").style.display==="block"){
+
+renderMyOrders();
+
+}
+
+},error=>{
+
+console.error("My orders listener:",error);
+
+document.getElementById("myOrdersList").innerHTML=
+
+'<p class="empty">Orders load होत नाहीत. Firestore Rules तपासा.</p>';
+
+});
+
+}
+
+/* RENDER MY ORDERS */
+
+function renderMyOrders(){
+
+const box=document.getElementById("myOrdersList");
+
+if(!auth.currentUser){
+
+box.innerHTML='<p class="empty">Please login first.</p>';
+
+return;
+
+}
+
+if(!liveOrders.length){
+
+box.innerHTML='<p class="empty">अजून कोणतीही Order नाही.</p>';
+
+return;
+
+}
+
+box.innerHTML=liveOrders.map(order=>`
+
+<div class="order-card">
+
+<h3 style="color:#087c45">Order #${safeText(order.id)}</h3>
+
+<p><b>Shop:</b> ${safeText(order.shopName||"Local Store")}</p>
+
+<p><b>Date:</b> ${safeText(order.date||"")}</p>
+
+<p><b>Status:</b> ${safeText(order.status||order.orderStatus||"Order Placed")}</p>
+
+<p><b>Total:</b> ₹${money(order.total||order.subtotal)}</p>
+
+<p><b>Delivery Address:</b> ${safeText(order.address||"")}</p>
+
+</div>
+
+`).join("");
+
+}
+
+/* OPEN MY ORDERS */
+
+function openMyOrders(){
+
+if(!auth.currentUser){
+
+alert("Please login first!");
+
+openLogin();
+
+return;
+
+}
+
+document.getElementById("myOrdersModal").style.display="block";
+
+renderMyOrders();
+
+}
+
+/* AUTH STATE */
+
+auth.onAuthStateChanged(user=>{
+
+if(user){
+
+const saved=JSON.parse(localStorage.getItem("QBCustomer")||"{}");
+
+customer={
+
+name:user.displayName||saved.name||user.email?.split("@")[0]||"Customer",
+
+mobile:saved.mobile||"",
+
+email:user.email||"",
+
+uid:user.uid
+
+};
+
+localStorage.setItem("QBCustomer",JSON.stringify(customer));
+
+startOrderListener(user.uid);
+
+}else{
+
+customer=null;
+
+liveOrders=[];
+
+localStorage.removeItem("QBCustomer");
+
+if(orderUnsubscribe){
+
+orderUnsubscribe();
+
+orderUnsubscribe=null;
+
+}
+
+}
+
+updateCustomerHeader();
+
+});
+
+/* INITIAL LOAD */
+
+renderCategories();
+
+renderCart();
+
+updateCustomerHeader();
+
+listenProducts();
+
+</script>
+
 </body>
 </html>
