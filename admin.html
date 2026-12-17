@@ -410,8 +410,8 @@ if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 const ADMIN_UID = "zt45HeyVJIhTUxtn8hXYWzOvXO93";
-let stopOrders=null, stopProducts=null, stopMerchants=null;
-let adminOrders=[], adminProducts=[], adminMerchants=[];
+let stopOrders=null, stopProducts=null, stopMerchants=null, stopPartners=null;
+let adminOrders=[], adminProducts=[], adminMerchants=[], adminPartners=[];
 
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));}
 function money(v){return "₹"+Number(v||0).toFixed(0);}
@@ -432,7 +432,7 @@ async function adminLogin(){
   }catch(e){msg.textContent="Login failed: "+e.message;}
 }
 async function adminLogout(){stopAll();await auth.signOut();}
-function stopAll(){[stopOrders,stopProducts,stopMerchants].forEach(fn=>{if(fn)fn();});stopOrders=stopProducts=stopMerchants=null;}
+function stopAll(){[stopOrders,stopProducts,stopMerchants,stopPartners].forEach(fn=>{if(fn)fn();});stopOrders=stopProducts=stopMerchants=stopPartners=null;}
 function showAdmin(){
   document.getElementById("adminLogin").style.display="none";
   document.getElementById("adminMain").style.display="block";
@@ -465,11 +465,15 @@ function listenAdminData(){
     adminMerchants=s.docs.map(d=>({id:d.id,...d.data()}));
     renderMerchants();refreshStats();
   },e=>console.error("Merchants:",e));
+  stopPartners=db.collection("deliveryPartners").onSnapshot(s=>{
+    adminPartners=s.docs.map(d=>({id:d.id,...d.data()}));
+    renderPartners();refreshStats();
+  },e=>console.error("Delivery partners:",e));
 }
 function refreshStats(){
   document.getElementById("customers").textContent="—";
   document.getElementById("merchants").textContent=adminMerchants.length;
-  document.getElementById("partners").textContent="—";
+  document.getElementById("partners").textContent=adminPartners.length;
   document.getElementById("orders").textContent=adminOrders.length;
   document.getElementById("products").textContent=adminProducts.length;
   document.getElementById("sales").textContent=money(adminOrders.reduce((n,o)=>n+Number(o.total||0),0));
@@ -487,7 +491,7 @@ function renderOrders(){
   '<p>Address: '+esc(o.address||"")+'</p><p>Items: '+items+'</p>'+
   '<p>Total: '+money(o.total)+' | Status: <b>'+esc(status)+'</b></p>'+
   '<select onchange="updateOrderStatus(\''+esc(o.id)+'\',this.value)"><option value="">Update Status</option>'+
-  ["Order Placed","Accepted","Packed","Out for Delivery","Delivered","Cancelled"].map(x=>'<option '+(x===status?'selected':'')+'>'+x+'</option>').join("")+
+  ["Order Placed","Accepted","Packed","Ready for Pickup","Out for Delivery","Delivered","Cancelled"].map(x=>'<option '+(x===status?'selected':'')+'>'+x+'</option>').join("")+
   '</select></div>';
  }).join("");
 }
@@ -515,7 +519,16 @@ async function setMerchantApproval(id,status){
  try{await db.collection("merchants").doc(id).update({approvalStatus:status,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});}
  catch(e){alert("Merchant update failed: "+e.message);}
 }
-function refreshDashboard(){refreshStats();renderOrders();renderProducts();renderMerchants();}
+function renderPartners(){
+ const box=document.getElementById("partnerList");
+ if(!adminPartners.length){box.innerHTML='<p class="empty">No delivery partner registrations yet.</p>';return;}
+ box.innerHTML=adminPartners.map(p=>'<div class="item"><h4>🛵 '+esc(p.name||"Name not added")+'</h4><p>Email: '+esc(p.email||"")+' | Mobile: '+esc(p.mobile||"")+'</p><p>Vehicle: '+esc(p.vehicle||"")+' | Number: '+esc(p.vehicleNumber||"")+'</p><p>City: '+esc(p.city||"")+'</p><p>Approval: <b>'+esc(p.approvalStatus||"pending")+'</b> | Availability: '+(p.online?"Online":"Offline")+'</p><button class="approve" onclick="setPartnerApproval(\''+esc(p.id)+'\',\'approved\')">Approve</button> <button class="reject" onclick="setPartnerApproval(\''+esc(p.id)+'\',\'rejected\')">Reject</button></div>').join("");
+}
+async function setPartnerApproval(id,status){
+ try{await db.collection("deliveryPartners").doc(id).update({approvalStatus:status,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});}
+ catch(e){alert("Partner approval failed: "+e.message);}
+}
+function refreshDashboard(){refreshStats();renderOrders();renderProducts();renderMerchants();renderPartners();}
 </script>
 
 </body>
