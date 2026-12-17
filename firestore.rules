@@ -1,0 +1,85 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.uid == "zt45HeyVJIhTUxtn8hXYWzOvXO93"; }
+    function isMerchant(uid) {
+      return exists(/databases/$(database)/documents/merchants/$(uid))
+        && get(/databases/$(database)/documents/merchants/$(uid)).data.accountType == "merchant";
+    }
+    function isApprovedMerchant(uid) {
+      return isMerchant(uid)
+        && get(/databases/$(database)/documents/merchants/$(uid)).data.approvalStatus == "approved";
+    }
+    function isCustomer() { return signedIn() && !isMerchant(request.auth.uid) && !isAdmin(); }
+
+    match /orders/{orderId} {
+      allow create: if isCustomer()
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.merchantUid is string
+        && isApprovedMerchant(request.resource.data.merchantUid);
+      allow read: if signedIn() && (
+        resource.data.customerUid == request.auth.uid
+        || resource.data.merchantUid == request.auth.uid
+        || isAdmin()
+      );
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["orderStatus", "status", "updatedAt"])
+        && request.resource.data.customerUid == resource.data.customerUid
+        && request.resource.data.merchantUid == resource.data.merchantUid;
+      allow delete: if false;
+    }
+
+    match /merchants/{merchantId} {
+      allow read: if signedIn() && (request.auth.uid == merchantId || isAdmin());
+      allow create: if signedIn() && request.auth.uid == merchantId
+        && request.resource.data.uid == merchantId
+        && request.resource.data.accountType == "merchant"
+        && request.resource.data.approvalStatus == "pending";
+      allow update: if (
+        signedIn() && request.auth.uid == merchantId
+        && request.resource.data.uid == merchantId
+        && request.resource.data.accountType == "merchant"
+        && request.resource.data.approvalStatus == resource.data.approvalStatus
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["name", "owner", "phone", "address", "updatedAt", "uid", "accountType"])
+      ) || (
+        isAdmin() && request.resource.data.uid == resource.data.uid
+        && request.resource.data.accountType == resource.data.accountType
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["approvalStatus", "updatedAt"])
+        && request.resource.data.approvalStatus in ["pending", "approved", "rejected"]
+      );
+      allow delete: if false;
+    }
+
+    match /products/{productId} {
+      allow read: if (
+        resource.data.active == true && resource.data.approved == true
+        && isApprovedMerchant(resource.data.merchantUid)
+      ) || (signedIn() && (resource.data.merchantUid == request.auth.uid || isAdmin()));
+      allow create: if signedIn() && isApprovedMerchant(request.auth.uid)
+        && request.resource.data.merchantUid == request.auth.uid
+        && request.resource.data.approved == false;
+      allow update: if (
+        signedIn() && isApprovedMerchant(request.auth.uid)
+        && resource.data.merchantUid == request.auth.uid
+        && request.resource.data.merchantUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["name", "price", "category", "stock", "imageUrl", "shopName", "active", "updatedAt"])
+      ) || (
+        isAdmin() && request.resource.data.merchantUid == resource.data.merchantUid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["approved", "active", "updatedAt"])
+      );
+      allow delete: if signedIn() && isApprovedMerchant(request.auth.uid)
+        && resource.data.merchantUid == request.auth.uid;
+    }
+
+    match /deliveryPartners/{partnerId} {
+      allow read: if signedIn() && (request.auth.uid == partnerId || isAdmin());
+      allow create, update: if signedIn() && request.auth.uid == partnerId
+        && request.resource.data.uid == partnerId;
+      allow delete: if false;
+    }
+  }
+}
