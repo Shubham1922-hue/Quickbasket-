@@ -211,7 +211,9 @@ footer{
 
 </header>
 
-<main class="container">
+<section id="adminLogin" class="container" style="max-width:460px"><div class="card"><h3>🔐 Admin Login</h3><input id="adminEmail" type="email" placeholder="Admin Email"><input id="adminPassword" type="password" placeholder="Password"><button class="primary full-btn" onclick="adminLogin()">Login Securely</button><p id="adminLoginMessage" class="small-text"></p></div></section>
+
+<main class="container" id="adminMain" style="display:none">
 
  <!-- OVERVIEW -->
 
@@ -386,399 +388,147 @@ footer{
 
 </main>
 
-<footer>
+<footer id="adminFooter" style="display:none">
  <h3>🛒 QuickBasket</h3>
  <p>Your Local Market, Now Online!</p>
  <p>© 2026 QuickBasket</p>
 </footer>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
+const firebaseConfig = {
+  apiKey:"AIzaSyDwKRpBbQVSt8CZ4MoyZfcfPquTiYVbu8M",
+  authDomain:"quickbasket-cb79e.firebaseapp.com",
+  projectId:"quickbasket-cb79e",
+  storageBucket:"quickbasket-cb79e.firebasestorage.app",
+  messagingSenderId:"1072999983840",
+  appId:"1:1072999983840:web:e66754d5b888aea97ebe85"
+};
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const ADMIN_UID = "zt45HeyVJIhTUxtn8hXYWzOvXO93";
+let stopOrders=null, stopProducts=null, stopMerchants=null, stopPartners=null;
+let adminOrders=[], adminProducts=[], adminMerchants=[], adminPartners=[];
 
-function getData(key,fallback){
- try{
-  const data=localStorage.getItem(key);
-  return data?JSON.parse(data):fallback;
- }catch(e){
-  return fallback;
- }
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));}
+function money(v){return "₹"+Number(v||0).toFixed(0);}
+
+async function adminLogin(){
+  const msg=document.getElementById("adminLoginMessage");
+  msg.textContent="Please wait...";
+  try{
+    const email=document.getElementById("adminEmail").value.trim();
+    const password=document.getElementById("adminPassword").value;
+    const cred=await auth.signInWithEmailAndPassword(email,password);
+    if(cred.user.uid!==ADMIN_UID){
+      await auth.signOut();
+      msg.textContent="Access denied. This account is not the authorized admin.";
+      return;
+    }
+    showAdmin();
+  }catch(e){msg.textContent="Login failed: "+e.message;}
 }
-
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,function(c){
-  return {
-   "&":"&amp;",
-   "<":"&lt;",
-   ">":"&gt;",
-   '"':"&quot;",
-   "'":"&#039;"
-  }[c];
- });
-}
-
-function refreshDashboard(){
-
- const orders=getData("QBCustomerOrders",[]);
- const products=getData("QBMerchantProducts",[]);
- const shop=getData("QBShop",null);
- const partner=getData("QBDeliveryPartner",null);
- const complaints=getData("QBComplaints",[]);
-
- const mobile=getData("QBCustomerMobile",null);
-
- document.getElementById("customers").innerText=
- mobile?1:0;
-
- document.getElementById("merchants").innerText=
- shop?1:0;
-
- document.getElementById("partners").innerText=
- partner?1:0;
-
- document.getElementById("orders").innerText=
- orders.length;
-
- document.getElementById("products").innerText=
- products.length;
-
- const totalSales=orders.reduce(
-  (sum,o)=>sum+Number(o.total||0),0
- );
-
- document.getElementById("sales").innerText=
- "₹"+totalSales.toFixed(0);
-
- document.getElementById("pending").innerText=
- orders.filter(o=>o.status==="Order Placed").length;
-
- document.getElementById("complaintCount").innerText=
- complaints.length;
-
- showOrders();
- showProducts();
- showMerchant();
- showPartner();
- showComplaints();
-
-}
-
-function showOrders(){
-
- const orders=getData("QBCustomerOrders",[]);
-
- const box=document.getElementById("orderList");
-
- if(!orders.length){
-  box.innerHTML='<p class="empty">No Orders Available.</p>';
-  return;
- }
-
- box.innerHTML=orders.map((o,i)=>`
-
-  <div class="item">
-
-   <h4>📦 ${escapeHTML(o.orderId)}</h4>
-
-   <p>Customer: ${escapeHTML(o.customerName)}</p>
-
-   <p>Mobile: ${escapeHTML(o.mobile)}</p>
-
-   <p>Location: ${escapeHTML(o.location)}</p>
-
-   <p>Address: ${escapeHTML(o.address)}</p>
-
-   <p>Total: ₹${Number(o.total||0)}</p>
-
-   <p>Date: ${escapeHTML(o.date)}</p>
-
-   <p>Status: <b>${escapeHTML(o.status)}</b></p>
-
-   <select onchange="updateOrder(${i},this.value)">
-    <option value="">Update Order Status</option>
-    <option>Order Placed</option>
-    <option>Accepted</option>
-    <option>Packed</option>
-    <option>Out for Delivery</option>
-    <option>Delivered</option>
-    <option>Cancelled</option>
-   </select>
-
-  </div>
-
- `).join("");
-
-}
-
-function updateOrder(index,status){
-
- if(!status)return;
-
- const orders=getData("QBCustomerOrders",[]);
-
- orders[index].status=status;
-
- localStorage.setItem(
-  "QBCustomerOrders",
-  JSON.stringify(orders)
- );
-
- refreshDashboard();
-
-}
-
-function showProducts(){
-
- const products=getData("QBMerchantProducts",[]);
-
- const box=document.getElementById("productList");
-
- if(!products.length){
-  box.innerHTML='<p class="empty">No Products Available.</p>';
-  return;
- }
-
- box.innerHTML=products.map((p,i)=>`
-
-  <div class="item">
-
-   <h4>🛍️ ${escapeHTML(p.name)}</h4>
-
-   <p>Category: ${escapeHTML(p.category)}</p>
-
-   <p>Price: ₹${Number(p.price||0)}</p>
-
-   <p>Stock: ${Number(p.stock||0)}</p>
-
-   <p>
-    Approval:
-    <b>${p.approved===true?"Approved":"Pending"}</b>
-   </p>
-
-   <button class="approve" onclick="approveProduct(${i})">
-    ✓ Approve
-   </button>
-
-   <button class="reject" onclick="rejectProduct(${i})">
-    ✕ Reject
-   </button>
-
-  </div>
-
- `).join("");
-
-}
-
-function approveProduct(index){
-
- const products=getData("QBMerchantProducts",[]);
-
- products[index].approved=true;
-
- localStorage.setItem(
-  "QBMerchantProducts",
-  JSON.stringify(products)
- );
-
- refreshDashboard();
-
- alert("Product Approved!");
-
-}
-
-function rejectProduct(index){
-
- const products=getData("QBMerchantProducts",[]);
-
- products[index].approved=false;
-
- localStorage.setItem(
-  "QBMerchantProducts",
-  JSON.stringify(products)
- );
-
- refreshDashboard();
-
- alert("Product Rejected!");
-
-}
-
-function showMerchant(){
-
- const shop=getData("QBShop",null);
-
- const box=document.getElementById("merchantList");
-
- if(!shop){
-  box.innerHTML='<p class="empty">No Merchants Registered.</p>';
-  return;
- }
-
- box.innerHTML=`
-
-  <div class="item">
-
-   <h4>🏪 ${escapeHTML(shop.name)}</h4>
-
-   <p>Owner: ${escapeHTML(shop.owner)}</p>
-
-   <p>Mobile: ${escapeHTML(shop.phone)}</p>
-
-   <p>Address: ${escapeHTML(shop.address)}</p>
-
-   <span class="badge">Registered</span>
-
-  </div>
-
- `;
-
-}
-
-function showPartner(){
-
- const partner=getData("QBDeliveryPartner",null);
-
- const box=document.getElementById("partnerList");
-
- if(!partner){
-  box.innerHTML='<p class="empty">No Delivery Partners Registered.</p>';
-  return;
- }
-
- if(Array.isArray(partner)){
-  if(!partner.length){
-   box.innerHTML='<p class="empty">No Delivery Partners.</p>';
-   return;
+async function adminLogout(){stopAll();await auth.signOut();}
+function stopAll(){[stopOrders,stopProducts,stopMerchants,stopPartners].forEach(fn=>{if(fn)fn();});stopOrders=stopProducts=stopMerchants=stopPartners=null;}
+function showAdmin(){
+  document.getElementById("adminLogin").style.display="none";
+  document.getElementById("adminMain").style.display="block";
+  document.getElementById("adminFooter").style.display="block";
+  if(!document.getElementById("adminLogoutBtn")){
+    const b=document.createElement("button");b.id="adminLogoutBtn";b.textContent="Logout";b.style.cssText="margin:12px auto;display:block;background:#fff;color:#087c45";b.onclick=adminLogout;document.querySelector("header").appendChild(b);
   }
-
-  box.innerHTML=partner.map(p=>`
-   <div class="item">
-    <h4>🛵 ${escapeHTML(p.name||"Delivery Partner")}</h4>
-    <p>Mobile: ${escapeHTML(p.mobile||"")}</p>
-    <p>Vehicle: ${escapeHTML(p.vehicle||"")}</p>
-   </div>
-  `).join("");
-
- }else{
-
-  box.innerHTML=`
-   <div class="item">
-    <h4>🛵 ${escapeHTML(partner.name||"Delivery Partner")}</h4>
-    <p>Mobile: ${escapeHTML(partner.mobile||"")}</p>
-    <p>Vehicle: ${escapeHTML(partner.vehicle||"")}</p>
-    <span class="badge">Registered</span>
-   </div>
-  `;
-
- }
-
+  listenAdminData();
 }
-
-function saveCommission(){
-
- const value=Number(
-  document.getElementById("commission").value
- );
-
- if(!Number.isFinite(value)||value<0||value>100){
-  alert("Enter commission between 0 and 100.");
-  return;
- }
-
- localStorage.setItem(
-  "QBCommission",
-  JSON.stringify(value)
- );
-
- document.getElementById("commissionMessage").innerText=
- "Commission saved: "+value+"%";
-
- alert("Commission Saved!");
-
+auth.onAuthStateChanged(user=>{
+  if(user && user.uid===ADMIN_UID) showAdmin();
+  else {
+    stopAll();
+    document.getElementById("adminLogin").style.display="block";
+    document.getElementById("adminMain").style.display="none";
+    document.getElementById("adminFooter").style.display="none";
+  }
+});
+function listenAdminData(){
+  stopAll();
+  stopOrders=db.collection("orders").onSnapshot(s=>{
+    adminOrders=s.docs.map(d=>({id:d.id,...d.data()}));
+    renderOrders();refreshStats();
+  },e=>console.error("Orders:",e));
+  stopProducts=db.collection("products").onSnapshot(s=>{
+    adminProducts=s.docs.map(d=>({id:d.id,...d.data()}));
+    renderProducts();refreshStats();
+  },e=>console.error("Products:",e));
+  stopMerchants=db.collection("merchants").onSnapshot(s=>{
+    adminMerchants=s.docs.map(d=>({id:d.id,...d.data()}));
+    renderMerchants();refreshStats();
+  },e=>console.error("Merchants:",e));
+  stopPartners=db.collection("deliveryPartners").onSnapshot(s=>{
+    adminPartners=s.docs.map(d=>({id:d.id,...d.data()}));
+    renderPartners();refreshStats();
+  },e=>console.error("Delivery partners:",e));
 }
-
-function addComplaint(){
-
- const text=document.getElementById("complaintText")
- .value.trim();
-
- if(!text){
-  alert("Enter complaint details.");
-  return;
- }
-
- const complaints=getData("QBComplaints",[]);
-
- complaints.push({
-  id:Date.now(),
-  text:text,
-  status:"Open",
-  date:new Date().toLocaleString()
- });
-
- localStorage.setItem(
-  "QBComplaints",
-  JSON.stringify(complaints)
- );
-
- document.getElementById("complaintText").value="";
-
- refreshDashboard();
-
+function refreshStats(){
+  document.getElementById("customers").textContent="—";
+  document.getElementById("merchants").textContent=adminMerchants.length;
+  document.getElementById("partners").textContent=adminPartners.length;
+  document.getElementById("orders").textContent=adminOrders.length;
+  document.getElementById("products").textContent=adminProducts.length;
+  document.getElementById("sales").textContent=money(adminOrders.reduce((n,o)=>n+Number(o.total||0),0));
+  document.getElementById("pending").textContent=adminOrders.filter(o=>(o.orderStatus||o.status||"Order Placed")==="Order Placed").length;
+  document.getElementById("complaintCount").textContent="—";
 }
-
-function showComplaints(){
-
- const complaints=getData("QBComplaints",[]);
-
- const box=document.getElementById("complaintList");
-
- if(!complaints.length){
-  box.innerHTML='<p class="empty">No Complaints.</p>';
-  return;
- }
-
- box.innerHTML=complaints.map((c,i)=>`
-
-  <div class="item">
-
-   <p>${escapeHTML(c.text)}</p>
-
-   <p>Date: ${escapeHTML(c.date)}</p>
-
-   <p>Status: ${escapeHTML(c.status)}</p>
-
-   <button class="approve" onclick="resolveComplaint(${i})">
-    Mark Resolved
-   </button>
-
-  </div>
-
- `).join("");
-
+function renderOrders(){
+ const box=document.getElementById("orderList");
+ if(!adminOrders.length){box.innerHTML='<p class="empty">No Orders Available.</p>';return;}
+ box.innerHTML=adminOrders.map(o=>{
+  const status=o.orderStatus||o.status||"Order Placed";
+  const items=(o.items||[]).map(i=>esc(i.name)+" × "+Number(i.qty||1)).join(", ");
+  return '<div class="item"><h4>📦 Order '+esc(o.id.slice(-8))+'</h4>'+
+  '<p>Customer: '+esc(o.customerName||"")+' | Mobile: '+esc(o.mobile||"")+'</p>'+
+  '<p>Address: '+esc(o.address||"")+'</p><p>Items: '+items+'</p>'+
+  '<p>Total: '+money(o.total)+' | Status: <b>'+esc(status)+'</b></p>'+
+  '<select onchange="updateOrderStatus(\''+esc(o.id)+'\',this.value)"><option value="">Update Status</option>'+
+  ["Order Placed","Accepted","Packed","Ready for Pickup","Out for Delivery","Delivered","Cancelled"].map(x=>'<option '+(x===status?'selected':'')+'>'+x+'</option>').join("")+
+  '</select></div>';
+ }).join("");
 }
-
-function resolveComplaint(index){
-
- const complaints=getData("QBComplaints",[]);
-
- complaints[index].status="Resolved";
-
- localStorage.setItem(
-  "QBComplaints",
-  JSON.stringify(complaints)
- );
-
- refreshDashboard();
-
+async function updateOrderStatus(id,status){
+ if(!status)return;
+ try{await db.collection("orders").doc(id).update({orderStatus:status,status:status,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});}
+ catch(e){alert("Order update failed: "+e.message);}
 }
-
-const savedCommission=getData("QBCommission",null);
-
-if(savedCommission!==null){
- document.getElementById("commission").value=savedCommission;
+function renderProducts(){
+ const box=document.getElementById("productList");
+ if(!adminProducts.length){box.innerHTML='<p class="empty">No Products Available.</p>';return;}
+ box.innerHTML=adminProducts.map(p=>'<div class="item"><h4>'+esc(p.name)+'</h4><p>Shop: '+esc(p.shopName||p.merchantUid)+'</p><p>Price: '+money(p.price)+' | Stock: '+Number(p.stock||0)+'</p><p>Approval: <b>'+(p.approved===true?"Approved":"Pending")+'</b></p>'+
+ '<button class="approve" onclick="setProductApproval(\''+esc(p.id)+'\',true)">Approve</button> <button class="reject" onclick="setProductApproval(\''+esc(p.id)+'\',false)">Reject / Hide</button></div>').join("");
 }
-
-refreshDashboard();
-
+async function setProductApproval(id,approved){
+ try{await db.collection("products").doc(id).update({approved:approved,active:approved,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});}
+ catch(e){alert("Product update failed: "+e.message);}
+}
+function renderMerchants(){
+ const box=document.getElementById("merchantList");
+ if(!adminMerchants.length){box.innerHTML='<p class="empty">No Merchants Available.</p>';return;}
+ box.innerHTML=adminMerchants.map(m=>'<div class="item"><h4>🏪 '+esc(m.name||"Shop name pending")+'</h4><p>Owner: '+esc(m.owner||"")+' | Phone: '+esc(m.phone||"")+'</p><p>Address: '+esc(m.address||"")+'</p><p>Status: <b>'+esc(m.approvalStatus||"pending")+'</b></p><button class="approve" onclick="setMerchantApproval(\''+esc(m.id)+'\',\'approved\')">Approve</button> <button class="reject" onclick="setMerchantApproval(\''+esc(m.id)+'\',\'rejected\')">Reject</button></div>').join("");
+}
+async function setMerchantApproval(id,status){
+ try{await db.collection("merchants").doc(id).update({approvalStatus:status,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});}
+ catch(e){alert("Merchant update failed: "+e.message);}
+}
+function renderPartners(){
+ const box=document.getElementById("partnerList");
+ if(!adminPartners.length){box.innerHTML='<p class="empty">No delivery partner registrations yet.</p>';return;}
+ box.innerHTML=adminPartners.map(p=>'<div class="item"><h4>🛵 '+esc(p.name||"Name not added")+'</h4><p>Email: '+esc(p.email||"")+' | Mobile: '+esc(p.mobile||"")+'</p><p>Vehicle: '+esc(p.vehicle||"")+' | Number: '+esc(p.vehicleNumber||"")+'</p><p>City: '+esc(p.city||"")+'</p><p>Approval: <b>'+esc(p.approvalStatus||"pending")+'</b> | Availability: '+(p.online?"Online":"Offline")+'</p><button class="approve" onclick="setPartnerApproval(\''+esc(p.id)+'\',\'approved\')">Approve</button> <button class="reject" onclick="setPartnerApproval(\''+esc(p.id)+'\',\'rejected\')">Reject</button></div>').join("");
+}
+async function setPartnerApproval(id,status){
+ try{await db.collection("deliveryPartners").doc(id).update({approvalStatus:status,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});}
+ catch(e){alert("Partner approval failed: "+e.message);}
+}
+function refreshDashboard(){refreshStats();renderOrders();renderProducts();renderMerchants();renderPartners();}
 </script>
 
 </body>

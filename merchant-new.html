@@ -431,6 +431,21 @@ auth.onAuthStateChanged(async user => {
 
   currentMerchantUid = user.uid;
 
+  try {
+    const merchantDoc = await db.collection("merchants").doc(user.uid).get();
+    if (!merchantDoc.exists || merchantDoc.data().accountType !== "merchant") {
+      await auth.signOut();
+      alert("हा Merchant Account नाही. कृपया Merchant Login वापरा.");
+      return;
+    }
+    currentMerchant = merchantDoc.data();
+  } catch (error) {
+    console.error("Merchant verification failed:", error);
+    await auth.signOut();
+    alert("Merchant Account तपासता आला नाही.");
+    return;
+  }
+
   document.getElementById("merchantLogin").classList.add("hidden");
 
   await loadMerchantProfile();
@@ -628,6 +643,11 @@ async function addProduct() {
     return;
   }
 
+  if (!currentMerchant || currentMerchant.approvalStatus !== "approved") {
+    status.textContent = "Admin approval मिळाल्यानंतरच Product add/update करता येईल.";
+    return;
+  }
+
   button.disabled = true;
 
   try {
@@ -656,6 +676,7 @@ async function addProduct() {
       await db.collection("products").doc(editingId).update(productData);
       status.textContent = "Product updated successfully!";
     } else {
+      productData.approved = false;
       productData.createdAt =
         firebase.firestore.FieldValue.serverTimestamp();
 
