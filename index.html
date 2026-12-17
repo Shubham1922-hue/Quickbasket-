@@ -639,6 +639,47 @@ btn.innerText=customer&&customer.name?
 
 }
 
+/* CUSTOMER / MERCHANT ROLE SEPARATION */
+async function verifyCustomerAccount(user){
+  if(!user) return false;
+  try{
+    const merchantDoc = await db.collection("merchants").doc(user.uid).get();
+    if(merchantDoc.exists){
+      customer = null;
+      liveOrders = [];
+      localStorage.removeItem("QBCustomer");
+      if(orderUnsubscribe){
+        orderUnsubscribe();
+        orderUnsubscribe = null;
+      }
+      await auth.signOut();
+      alert("हा Merchant Account आहे. कृपया Customer साठी वेगळा Account वापरा.");
+      return false;
+    }
+    return true;
+  }catch(error){
+    console.error("Customer role verification failed:",error);
+    alert("Account तपासता आला नाही. कृपया पुन्हा प्रयत्न करा.");
+    return false;
+  }
+}
+
+async function requireCustomerSession(){
+  const user = auth.currentUser;
+  if(!user){
+    alert("Order देण्यासाठी आधी Customer Login करा.");
+    openLogin();
+    return false;
+  }
+  if(!(await verifyCustomerAccount(user))) return false;
+  if(!customer || customer.uid !== user.uid){
+    alert("कृपया Customer Account मध्ये Login करा.");
+    openLogin();
+    return false;
+  }
+  return true;
+}
+
 /* REGISTER CUSTOMER */
 
 async function registerCustomer(){
@@ -664,6 +705,11 @@ return;
 try{
 
 const result=await auth.createUserWithEmailAndPassword(email,password);
+
+if(!(await verifyCustomerAccount(result.user))){
+  message.innerText="हा Merchant Account आहे. Customer साठी वेगळा Account वापरा.";
+  return;
+}
 
 await result.user.updateProfile({
 displayName:name
@@ -716,6 +762,11 @@ try{
 
 const result=await auth.signInWithEmailAndPassword(email,password);
 
+if(!(await verifyCustomerAccount(result.user))){
+  message.innerText="हा Merchant Account आहे. Customer साठी वेगळा Account वापरा.";
+  return;
+}
+
 const old=JSON.parse(localStorage.getItem("QBCustomer")||"{}");
 
 customer={
@@ -750,7 +801,7 @@ message.innerText=error.message;
 
 /* CHECKOUT */
 
-function checkout(){
+async function checkout(){
 
 if(!cart.length){
 
@@ -760,15 +811,7 @@ return;
 
 }
 
-if(!auth.currentUser){
-
-alert("Order देण्यासाठी आधी Login करा.");
-
-openLogin();
-
-return;
-
-}
+if(!(await requireCustomerSession())) return;
 
 if(customer){
 
@@ -797,6 +840,8 @@ alert("Your cart is empty!");
 return;
 
 }
+
+if(!(await requireCustomerSession())) return;
 
 const user=auth.currentUser;
 
@@ -991,7 +1036,7 @@ function renderMyOrders(){
 
 const box=document.getElementById("myOrdersList");
 
-if(!auth.currentUser){
+if(!auth.currentUser || !customer || customer.uid!==auth.currentUser.uid){
 
 box.innerHTML='<p class="empty">Please login first.</p>';
 
@@ -1031,7 +1076,7 @@ box.innerHTML=liveOrders.map(order=>`
 
 /* OPEN MY ORDERS */
 
-function openMyOrders(){
+async function openMyOrders(){
 
 if(!auth.currentUser){
 
@@ -1043,6 +1088,8 @@ return;
 
 }
 
+if(!(await requireCustomerSession())) return;
+
 document.getElementById("myOrdersModal").style.display="block";
 
 renderMyOrders();
@@ -1051,9 +1098,14 @@ renderMyOrders();
 
 /* AUTH STATE */
 
-auth.onAuthStateChanged(user=>{
+auth.onAuthStateChanged(async user=>{
 
 if(user){
+
+if(!(await verifyCustomerAccount(user))){
+  updateCustomerHeader();
+  return;
+}
 
 const saved=JSON.parse(localStorage.getItem("QBCustomer")||"{}");
 
