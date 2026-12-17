@@ -334,7 +334,10 @@ if(productUnsubscribe){
 productUnsubscribe();
 }
 
-productUnsubscribe=db.collection("products").onSnapshot(snapshot=>{
+productUnsubscribe=db.collection("products")
+.where("active","==",true)
+.where("approved","==",true)
+.onSnapshot(snapshot=>{
 
 products=snapshot.docs.map(doc=>({
 id:doc.id,
