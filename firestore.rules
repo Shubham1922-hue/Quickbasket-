@@ -7,11 +7,21 @@ service cloud.firestore {
       return exists(/databases/$(database)/documents/merchants/$(uid))
         && get(/databases/$(database)/documents/merchants/$(uid)).data.accountType == "merchant";
     }
+    function isDeliveryPartner(uid) {
+      return exists(/databases/$(database)/documents/deliveryPartners/$(uid));
+    }
     function isApprovedMerchant(uid) {
       return isMerchant(uid)
         && get(/databases/$(database)/documents/merchants/$(uid)).data.approvalStatus == "approved";
     }
-    function isCustomer() { return signedIn() && !isMerchant(request.auth.uid) && !isAdmin(); }
+    function isApprovedPartner(uid) {
+      return isDeliveryPartner(uid)
+        && get(/databases/$(database)/documents/deliveryPartners/$(uid)).data.approvalStatus == "approved";
+    }
+    function isCustomer() {
+      return signedIn() && !isMerchant(request.auth.uid)
+        && !isDeliveryPartner(request.auth.uid) && !isAdmin();
+    }
 
     match /orders/{orderId} {
       allow create: if isCustomer()
@@ -22,11 +32,43 @@ service cloud.firestore {
         resource.data.customerUid == request.auth.uid
         || resource.data.merchantUid == request.auth.uid
         || isAdmin()
+        || (isApprovedPartner(request.auth.uid)
+          && (resource.data.status == "Ready for Pickup"
+            || resource.data.assignedPartnerUid == request.auth.uid))
       );
       allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["orderStatus", "status", "updatedAt"])
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["orderStatus", "status", "updatedAt"])
         && request.resource.data.customerUid == resource.data.customerUid
-        && request.resource.data.merchantUid == resource.data.merchantUid;
+        && request.resource.data.merchantUid == resource.data.merchantUid
+        || (
+          isApprovedPartner(request.auth.uid)
+          && resource.data.status == "Ready for Pickup"
+          && !("assignedPartnerUid" in resource.data)
+          && request.resource.data.assignedPartnerUid == request.auth.uid
+          && request.resource.data.assignedPartnerName is string
+          && request.resource.data.status == "Accepted"
+          && request.resource.data.orderStatus == "Accepted"
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(["assignedPartnerUid", "assignedPartnerName", "status", "orderStatus", "acceptedAt", "updatedAt"])
+        )
+        || (
+          isApprovedPartner(request.auth.uid)
+          && resource.data.assignedPartnerUid == request.auth.uid
+          && request.resource.data.assignedPartnerUid == request.auth.uid
+          && (
+            (resource.data.status == "Accepted"
+              && request.resource.data.status == "Picked Up"
+              && request.resource.data.orderStatus == "Picked Up"
+              && request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(["status", "orderStatus", "updatedAt"]))
+            || (resource.data.status == "Picked Up"
+              && request.resource.data.status == "Delivered"
+              && request.resource.data.orderStatus == "Delivered"
+              && request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(["status", "orderStatus", "updatedAt", "deliveredAt"]))
+          )
+        );
       allow delete: if false;
     }
 
@@ -77,8 +119,23 @@ service cloud.firestore {
 
     match /deliveryPartners/{partnerId} {
       allow read: if signedIn() && (request.auth.uid == partnerId || isAdmin());
-      allow create, update: if signedIn() && request.auth.uid == partnerId
-        && request.resource.data.uid == partnerId;
+      allow create: if signedIn() && request.auth.uid == partnerId
+        && request.resource.data.uid == partnerId
+        && request.resource.data.approvalStatus == "pending"
+        && request.resource.data.online == false;
+      allow update: if (
+        signedIn() && request.auth.uid == partnerId
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.approvalStatus == resource.data.approvalStatus
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["name", "mobile", "vehicle", "vehicleNumber", "city", "online", "updatedAt"])
+      ) || (
+        isAdmin()
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["approvalStatus", "updatedAt"])
+        && request.resource.data.approvalStatus in ["pending", "approved", "rejected"]
+      );
       allow delete: if false;
     }
   }
