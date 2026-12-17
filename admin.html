@@ -513,7 +513,13 @@ async function setProductApproval(id,approved){
 function renderMerchants(){
  const box=document.getElementById("merchantList");
  if(!adminMerchants.length){box.innerHTML='<p class="empty">No Merchants Available.</p>';return;}
- box.innerHTML=adminMerchants.map(m=>'<div class="item"><h4>🏪 '+esc(m.name||"Shop name pending")+'</h4><p>Owner: '+esc(m.owner||"")+' | Phone: '+esc(m.phone||"")+'</p><p>Address: '+esc(m.address||"")+'</p><p>Status: <b>'+esc(m.approvalStatus||"pending")+'</b></p><button class="approve" onclick="setMerchantApproval(\''+esc(m.id)+'\',\'approved\')">Approve</button> <button class="reject" onclick="setMerchantApproval(\''+esc(m.id)+'\',\'rejected\')">Reject</button></div>').join("");
+ box.innerHTML=adminMerchants.map(m=>{
+  const status=m.approvalStatus||"pending";
+  const actions=status==="pending"
+   ? '<button class="approve" onclick="setMerchantApproval(\''+esc(m.id)+'\',\'approved\')">Approve</button> <button class="reject" onclick="setMerchantApproval(\''+esc(m.id)+'\',\'rejected\')">Reject</button>'
+   : '<span class="badge">'+(status==="approved"?"✓ Approved":status==="rejected"?"Rejected":esc(status))+'</span>';
+  return '<div class="item"><h4>🏪 '+esc(m.name||"Shop name pending")+'</h4><p>Owner: '+esc(m.owner||"")+' | Phone: '+esc(m.phone||"")+'</p><p>Address: '+esc(m.address||"")+'</p><p>Status: <b>'+esc(status)+'</b></p>'+actions+'</div>';
+ }).join("");
 }
 async function setMerchantApproval(id,status){
  try{await db.collection("merchants").doc(id).update({approvalStatus:status,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});}
