@@ -128,6 +128,35 @@ service cloud.firestore {
         && resource.data.merchantUid == request.auth.uid;
     }
 
+
+    match /deliveryLocations/{orderId} {
+      function locationOrder() {
+        return get(/databases/$(database)/documents/orders/$(orderId));
+      }
+      allow read: if signedIn() && (
+        isAdmin()
+        || locationOrder().data.customerUid == request.auth.uid
+        || (isApprovedPartner(request.auth.uid)
+          && locationOrder().data.assignedPartnerUid == request.auth.uid)
+      );
+      allow create: if isApprovedPartner(request.auth.uid)
+        && locationOrder().data.assignedPartnerUid == request.auth.uid
+        && locationOrder().data.status == "Picked Up"
+        && request.resource.data.keys().hasOnly(["lat", "lng", "accuracy", "partnerUid", "updatedAt"])
+        && request.resource.data.partnerUid == request.auth.uid
+        && request.resource.data.lat is number
+        && request.resource.data.lng is number;
+      allow update: if isApprovedPartner(request.auth.uid)
+        && locationOrder().data.assignedPartnerUid == request.auth.uid
+        && locationOrder().data.status == "Picked Up"
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["lat", "lng", "accuracy", "partnerUid", "updatedAt"])
+        && request.resource.data.partnerUid == request.auth.uid
+        && request.resource.data.lat is number
+        && request.resource.data.lng is number;
+      allow delete: if false;
+    }
+
     match /deliveryPartners/{partnerId} {
       allow read: if signedIn() && (request.auth.uid == partnerId || isAdmin());
       allow create: if signedIn() && request.auth.uid == partnerId
