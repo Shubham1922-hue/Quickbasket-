@@ -20,8 +20,9 @@ const firebaseConfig={apiKey:"AIzaSyDwKRpBbQVSt8CZ4MoyZfcfPquTiYVbu8M",authDomai
 if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore();let user=null,profile=null,stopProfile=null,stopAvailable=null,stopAssigned=null,available=[],assigned=[];
 const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-async function signup(){try{const c=await auth.createUserWithEmailAndPassword($("email").value.trim(),$("password").value);await createProfile(c.user);}catch(e){$("authMsg").textContent=e.message;}}
-async function login(){try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);}catch(e){$("authMsg").textContent=e.message;}}
+function partnerLoginEmail(){const phone=$("phoneLogin").value.trim().replace(/\D/g,"");if(!/^[6-9]\d{9}$/.test(phone))throw new Error("Please enter a valid 10-digit Indian mobile number.");return phone+"@delivery.quickbasket.local";}
+async function signup(){try{const email=partnerLoginEmail(),password=$("password").value;if(password.length<6)throw new Error("Password must be at least 6 characters.");const c=await auth.createUserWithEmailAndPassword(email,password);await createProfile(c.user);$("mobile").value=$("phoneLogin").value.trim();}catch(e){$("authMsg").textContent=e.message;}}
+async function login(){try{await auth.signInWithEmailAndPassword(partnerLoginEmail(),$("password").value);}catch(e){$("authMsg").textContent=e.message;}}
 async function createProfile(u){const d={uid:u.uid,email:u.email||"",name:"",mobile:"",vehicle:"Bike",vehicleNumber:"",city:"",approvalStatus:"pending",online:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()};await db.collection("deliveryPartners").doc(u.uid).set(d);$("authMsg").textContent="Registration submitted. Admin approval is required before going online.";}
 function stopListeners(){[stopProfile,stopAvailable,stopAssigned].forEach(f=>{if(f)f();});stopProfile=stopAvailable=stopAssigned=null;}
 auth.onAuthStateChanged(u=>{stopListeners();user=u;$("authCard").style.display=u?"none":"block";$("dashboard").style.display=u?"block":"none";if(u){watchProfile();}else{profile=null;}});
