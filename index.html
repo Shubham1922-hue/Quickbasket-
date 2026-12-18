@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <meta name="theme-color" content="#075b36">
 <title>QuickBasket | Your Local Market</title>
 
@@ -50,7 +51,7 @@ footer{text-align:center;padding:25px;color:#777;font-size:13px}
 .form-input{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:8px;font-size:15px}
 .full-btn{width:100%;background:#087c45;color:white;margin-top:10px}
 .small-text{color:#777;font-size:12px;line-height:1.5}
-.order-card{border:1px solid #e1e9e3;padding:14px;margin:12px 0;border-radius:11px}
+.order-card{border:1px solid #e1e9e3;padding:14px;margin:12px 0;border-radius:11px}.tracking-map{height:220px;width:100%;border-radius:10px;margin-top:10px;border:1px solid #dce8df;overflow:hidden}.tracking-note{font-size:12px;color:#587263;margin-top:6px}
 .order-card p{font-size:13px;color:#555;margin-top:6px;line-height:1.5}
 .shop-label{font-size:11px;color:#557263;background:#edf7ef;padding:5px 8px;border-radius:20px;display:inline-block}
 @media(max-width:450px){
@@ -218,6 +219,7 @@ Place Order
 
 <!-- FIREBASE SDK -->
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.3.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.3.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore-compat.js"></script>
@@ -1033,6 +1035,37 @@ document.getElementById("myOrdersList").innerHTML=
 
 }
 
+const customerTrackingStops={};
+const customerTrackingMaps={};
+function cleanupCustomerTracking(){
+Object.values(customerTrackingStops).forEach(stop=>{try{stop();}catch(e){}});
+Object.keys(customerTrackingStops).forEach(k=>delete customerTrackingStops[k]);
+Object.values(customerTrackingMaps).forEach(m=>{try{m.remove();}catch(e){}});
+Object.keys(customerTrackingMaps).forEach(k=>delete customerTrackingMaps[k]);
+}
+function watchCustomerLocation(order){
+const id=order.id,boxId="tracking-map-"+id,noteId="tracking-note-"+id;
+if(customerTrackingStops[id])customerTrackingStops[id]();
+customerTrackingStops[id]=db.collection("deliveryLocations").doc(id).onSnapshot(doc=>{
+const box=document.getElementById(boxId),note=document.getElementById(noteId);
+if(!box||!doc.exists)return;
+const p=doc.data();
+if(typeof p.lat!=="number"||typeof p.lng!=="number")return;
+if(!window.L){box.textContent="Map could not load. Please check internet connection.";return;}
+let map=customerTrackingMaps[id];
+if(!map){
+map=L.map(boxId).setView([p.lat,p.lng],16);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
+map._partnerMarker=L.marker([p.lat,p.lng]).addTo(map).bindPopup("QuickBasket Delivery Partner");
+customerTrackingMaps[id]=map;
+}else{
+map.setView([p.lat,p.lng],16);
+map._partnerMarker.setLatLng([p.lat,p.lng]);
+}
+if(note)note.textContent="Live location • Updated "+(p.updatedAt?.toDate?p.updatedAt.toDate().toLocaleTimeString("en-IN"):"just now");
+},error=>{const note=document.getElementById(noteId);if(note)note.textContent="Location unavailable: "+error.message;});
+}
+
 /* RENDER MY ORDERS */
 
 function renderMyOrders(){
@@ -1055,7 +1088,11 @@ return;
 
 }
 
-box.innerHTML=liveOrders.map(order=>`
+cleanupCustomerTracking();
+box.innerHTML=liveOrders.map(order=>{
+const status=order.status||order.orderStatus||"Order Placed";
+const showTracking=status==="Picked Up"&&!!order.assignedPartnerUid;
+return `
 
 <div class="order-card">
 
@@ -1065,15 +1102,18 @@ box.innerHTML=liveOrders.map(order=>`
 
 <p><b>Date:</b> ${safeText(order.date||"")}</p>
 
-<p><b>Status:</b> ${safeText(order.status||order.orderStatus||"Order Placed")}</p>
+<p><b>Status:</b> ${safeText(status)}</p>
 
 <p><b>Total:</b> ₹${money(order.total||order.subtotal)}</p>
 
 <p><b>Delivery Address:</b> ${safeText(order.address||"")}</p>
+${showTracking?`<h4 style="color:#087c45;margin-top:12px">🛵 Live Delivery Tracking</h4><div id="tracking-map-${safeText(order.id)}" class="tracking-map">Delivery partner location loading...</div><p class="tracking-note" id="tracking-note-${safeText(order.id)}">Partner location updates will appear here when GPS is enabled.</p>`:""}
 
 </div>
 
-`).join("");
+`;
+}).join("");
+liveOrders.filter(o=>(o.status||o.orderStatus)==="Picked Up"&&o.assignedPartnerUid).forEach(watchCustomerLocation);
 
 }
 
