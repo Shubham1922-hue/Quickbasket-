@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <meta name="theme-color" content="#075b36">
-<title>QuickBasket | Your Local Market</title>
+<title>QUIQZO | Your Local Market</title>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -68,7 +68,7 @@ footer{text-align:center;padding:25px;color:#777;font-size:13px}
 <header>
 <div class="header-top">
 <div>
-<div class="logo">🛒 QuickBasket</div>
+<div class="logo">🛒 QUIQZO</div>
 <div class="dashboard-title">Customer Dashboard</div>
 </div>
 
@@ -101,7 +101,7 @@ placeholder="🔍 Search products..." oninput="renderProducts()">
 </div>
 
 <footer>
-<b>QuickBasket</b>
+<b>QUIQZO</b>
 <p>Your Local Market, Now Online!</p>
 </footer>
 
@@ -1056,7 +1056,7 @@ let map=customerTrackingMaps[id];
 if(!map){
 map=L.map(boxId).setView([p.lat,p.lng],16);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
-map._partnerMarker=L.marker([p.lat,p.lng]).addTo(map).bindPopup("QuickBasket Delivery Partner");
+map._partnerMarker=L.marker([p.lat,p.lng]).addTo(map).bindPopup("QUIQZO Delivery Partner");
 customerTrackingMaps[id]=map;
 }else{
 map.setView([p.lat,p.lng],16);
