@@ -1,0 +1,11 @@
+{
+  "name":"QUIQZO - Local Shopping",
+  "short_name":"QUIQZO",
+  "description":"Shop groceries and daily essentials with QUIQZO",
+  "start_url":"/",
+  "scope":"/",
+  "display":"standalone",
+  "background_color":"#f3f6f4",
+  "theme_color":"#4f46e5",
+  "icons":[{"src":"/quiqzo-logo.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
