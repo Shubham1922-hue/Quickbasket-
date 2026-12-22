@@ -1006,7 +1006,7 @@ orderUnsubscribe=db.collection("orders")
 
 .where("customerUid","==",uid)
 
-.onSnapshot(snapshot=>{
+.onSnapshot(async snapshot=>{
 
 liveOrders=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
 await Promise.all(liveOrders.map(async order=>{
