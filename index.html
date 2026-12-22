@@ -1008,14 +1008,12 @@ orderUnsubscribe=db.collection("orders")
 
 .onSnapshot(snapshot=>{
 
-liveOrders=snapshot.docs.map(doc=>({
-
-id:doc.id,
-
-...doc.data()
-
+liveOrders=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
+await Promise.all(liveOrders.map(async order=>{
+ if(["Accepted","Picked Up"].includes(order.status||order.orderStatus)){
+  try{const pinDoc=await db.collection("deliveryOtps").doc(order.id).get();if(pinDoc.exists&&pinDoc.data().customerUid===uid)order.deliveryPin=pinDoc.data().pin;}catch(e){console.warn("Delivery OTP load:",e);}
+ }
 }));
-
 liveOrders.sort((a,b)=>
 
 (b.createdAt?.toMillis?.()||0)-
