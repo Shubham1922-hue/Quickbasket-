@@ -19,8 +19,8 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/deliveryPartners/$(uid)).data.approvalStatus == "approved";
     }
     function isCustomer() {
-      return signedIn() && !isMerchant(request.auth.uid)
-        && !isDeliveryPartner(request.auth.uid) && !isAdmin();
+      // A delivery partner account may also place customer orders.
+      return signedIn() && !isMerchant(request.auth.uid) && !isAdmin();
     }
 
     match /orders/{orderId} {
