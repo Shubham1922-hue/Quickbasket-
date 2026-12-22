@@ -76,8 +76,10 @@ service cloud.firestore {
             || (resource.data.status == "Picked Up"
               && request.resource.data.status == "Delivered"
               && request.resource.data.orderStatus == "Delivered"
+              && request.resource.data.deliveryOtpSubmission is string
+              && get(/databases/$(database)/documents/deliveryOtps/$(orderId)).data.pin == request.resource.data.deliveryOtpSubmission
               && request.resource.data.diff(resource.data).affectedKeys()
-                .hasOnly(["status", "orderStatus", "updatedAt", "deliveredAt"]))
+                .hasOnly(["status", "orderStatus", "updatedAt", "deliveredAt", "deliveryOtpSubmission"]))
           )
         );
       allow delete: if false;
@@ -128,6 +130,17 @@ service cloud.firestore {
         && resource.data.merchantUid == request.auth.uid;
     }
 
+
+    match /deliveryOtps/{orderId} {
+      allow create: if isCustomer()
+        && request.resource.data.orderId == orderId
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.pin is string
+        && request.resource.data.pin.matches("^[0-9]{4}$")
+        && getAfter(/databases/$(database)/documents/orders/$(orderId)).data.customerUid == request.auth.uid;
+      allow read: if signedIn() && (isAdmin() || resource.data.customerUid == request.auth.uid);
+      allow update, delete: if false;
+    }
 
     match /deliveryLocations/{orderId} {
       function locationOrder() {
