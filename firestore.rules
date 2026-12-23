@@ -109,9 +109,11 @@ service cloud.firestore {
     }
 
     match /products/{productId} {
+      // Public customers may read products only after admin approval and activation.
+      // Do not require a merchant lookup here: Firestore rules are not filters,
+      // so that per-document lookup can reject a valid collection query.
       allow read: if (
         resource.data.active == true && resource.data.approved == true
-        && isApprovedMerchant(resource.data.merchantUid)
       ) || (signedIn() && (resource.data.merchantUid == request.auth.uid || isAdmin()));
       allow create: if signedIn() && isApprovedMerchant(request.auth.uid)
         && request.resource.data.merchantUid == request.auth.uid
