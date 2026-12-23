@@ -956,31 +956,36 @@ paymentStatus:"Pending"
 
 try{
 
-const deliveryPin=String(Math.floor(1000+Math.random()*9000));
-const batch=db.batch();
-batch.set(db.collection("orders").doc(orderId),order);
-batch.set(db.collection("deliveryOtps").doc(orderId),{orderId,customerUid:user.uid,pin:deliveryPin,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-await batch.commit();
+// Save the order first so a separate OTP permission issue cannot cancel checkout.
+await db.collection("orders").doc(orderId).set(order);
 
 cart=[];
-
 saveCart();
-
 closeCheckout();
 
-alert("Order placed successfully! Order ID: "+orderId);
+try{
+  const deliveryPin=String(Math.floor(1000+Math.random()*9000));
+  await db.collection("deliveryOtps").doc(orderId).set({
+    orderId,
+    customerUid:user.uid,
+    pin:deliveryPin,
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  alert("Order placed successfully! Order ID: "+orderId+"\\nDelivery OTP ग्राहकाच्या My Orders मध्ये दिसेल.");
+}catch(otpError){
+  console.error("Order saved but delivery OTP could not be saved:",otpError);
+  alert("Order तयार झाली आहे! Order ID: "+orderId+"\\nपण Delivery OTP save झाला नाही. Admin/Rules मध्ये deliveryOtps permission तपासावी. ही Order पुन्हा place करू नका.");
+}
 
 if(document.getElementById("myOrdersModal").style.display==="block"){
-
-renderMyOrders();
-
+  renderMyOrders();
 }
 
 }catch(error){
 
 console.error("Order Error:",error);
 
-alert("Order save झाले नाही: "+error.message);
+alert("Order save झाली नाही. Firestore orders permission / customer UID / merchant approval तपासा. Error: "+error.message);
 
 }finally{
 
