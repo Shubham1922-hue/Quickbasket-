@@ -38,7 +38,7 @@ async function claimOrder(id){if(!profile||!profile.online||profile.approvalStat
 async function advanceOrder(id,next){const ref=db.collection("orders").doc(id);try{const snap=await ref.get();if(!snap.exists)throw new Error("Order not found.");const o=snap.data(),cur=o.status||o.orderStatus;if(o.assignedPartnerUid!==user.uid)throw new Error("This order is not assigned to you.");if(!((cur==="Accepted"&&next==="Picked Up")||(cur==="Picked Up"&&next==="Delivered")))throw new Error("Invalid order status change.");const update={status:next,orderStatus:next,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};if(next==="Delivered"){stopGps(id);update.deliveredAt=firebase.firestore.FieldValue.serverTimestamp();}await ref.update(update);}catch(e){alert("Update failed: "+e.message);}}
 async function verifyDeliveryOtp(id){
  const pin=prompt("Customer कडून 4 अंकी Delivery OTP घ्या:");if(pin===null)return;
- if(!/^\\d{4}$/.test(pin.trim())){alert("4 अंकी OTP टाका.");return;}
+ if(!/^\d{4}$/.test(pin.trim())){alert("4 अंकी OTP टाका.");return;}
  const ref=db.collection("orders").doc(id);
  try{const snap=await ref.get();if(!snap.exists)throw new Error("Order not found.");const o=snap.data();if(o.assignedPartnerUid!==user.uid||(o.status||o.orderStatus)!=="Picked Up")throw new Error("ही delivery तुमच्या नावावर नाही किंवा pickup बाकी आहे.");
  await ref.update({status:"Delivered",orderStatus:"Delivered",deliveryOtpSubmission:pin.trim(),deliveredAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});stopGps(id);alert("OTP verified. Order Delivered!");
