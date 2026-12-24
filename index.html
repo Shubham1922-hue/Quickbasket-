@@ -75,7 +75,8 @@ footer{text-align:center;padding:25px;color:#777;font-size:13px}
 </div>
 
 <div class="header-buttons">
-<button id="customerAccountBtn" onclick="handleCustomerAccount()">Login</button>
+<button id="customerAccountBtn" onclick="openLogin()">Login</button>
+<button id="customerLogoutBtn" onclick="logoutCustomer()" style="display:none;background:#fff0f0;color:#b42318">Logout</button>
 <button onclick="openMyOrders()">📦 My Orders</button>
 <button onclick="openCart()">🛒 Cart <span id="cartCount">0</span></button>
 </div>
@@ -633,45 +634,37 @@ document.getElementById("checkoutModal").style.display="none";
 }
 
 /* CUSTOMER ACCOUNT / LOGOUT */
-async function handleCustomerAccount(){
-  if(auth.currentUser){
-    if(!confirm("QUIQZO मधून Logout करायचे आहे का?")) return;
-    try{
-      await auth.signOut();
-      customer=null;
-      liveOrders=[];
-      localStorage.removeItem("QBCustomer");
-      if(orderUnsubscribe){
-        orderUnsubscribe();
-        orderUnsubscribe=null;
-      }
-      updateCustomerHeader();
-      alert("Logout झाले.");
-    }catch(error){
-      alert("Logout करता आले नाही: "+error.message);
-    }
-  }else{
+async function logoutCustomer(){
+  if(!auth.currentUser) return;
+  if(!confirm("QUIQZO मधून Logout करायचे आहे का?")) return;
+  try{
+    await auth.signOut();
     customer=null;
+    liveOrders=[];
     localStorage.removeItem("QBCustomer");
+    if(orderUnsubscribe){
+      orderUnsubscribe();
+      orderUnsubscribe=null;
+    }
     updateCustomerHeader();
-    openLogin();
+    alert("तुम्ही यशस्वीपणे Logout झाला आहात.");
+  }catch(error){
+    alert("Logout करता आले नाही: "+error.message);
   }
 }
 
 /* CUSTOMER HEADER */
 
 function updateCustomerHeader(){
-
-const btn=document.getElementById("customerAccountBtn");
-
-if(btn){
-
-btn.innerText=customer&&customer.name?
-"👤 "+customer.name:
-"Login";
-
-}
-
+  const btn=document.getElementById("customerAccountBtn");
+  const logoutBtn=document.getElementById("customerLogoutBtn");
+  const loggedIn=!!(auth.currentUser && customer);
+  if(btn){
+    btn.innerText=loggedIn ? "👤 "+(customer.name||"Customer") : "Login";
+  }
+  if(logoutBtn){
+    logoutBtn.style.display=loggedIn ? "inline-block" : "none";
+  }
 }
 
 /* CUSTOMER / MERCHANT ROLE SEPARATION */
