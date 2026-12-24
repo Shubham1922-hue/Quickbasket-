@@ -76,7 +76,7 @@ footer{text-align:center;padding:25px;color:#777;font-size:13px}
 
 <div class="header-buttons">
 <button id="customerAccountBtn" onclick="openLogin()">Login</button>
-<button id="customerLogoutBtn" onclick="logoutCustomer()" style="display:none;background:#fff0f0;color:#b42318">Logout</button>
+<button id="customerLogoutBtn" onclick="logoutCustomer()" style="display:inline-block;background:#fff0f0;color:#b42318">Logout</button>
 <button onclick="openMyOrders()">📦 My Orders</button>
 <button onclick="openCart()">🛒 Cart <span id="cartCount">0</span></button>
 </div>
@@ -635,10 +635,9 @@ document.getElementById("checkoutModal").style.display="none";
 
 /* CUSTOMER ACCOUNT / LOGOUT */
 async function logoutCustomer(){
-  if(!auth.currentUser) return;
   if(!confirm("QUIQZO मधून Logout करायचे आहे का?")) return;
   try{
-    await auth.signOut();
+    if(auth.currentUser) await auth.signOut();
     customer=null;
     liveOrders=[];
     localStorage.removeItem("QBCustomer");
@@ -663,7 +662,7 @@ function updateCustomerHeader(){
     btn.innerText=loggedIn ? "👤 "+(customer.name||"Customer") : "Login";
   }
   if(logoutBtn){
-    logoutBtn.style.display=loggedIn ? "inline-block" : "none";
+    logoutBtn.style.display="inline-block";
   }
 }
 
