@@ -132,6 +132,27 @@ footer{background:#fff;border-top:1px solid #edf0eb;color:#849087;margin-top:20p
  .product h4{font-size:13px}
 }
 @media(max-width:380px){.header-buttons button{padding:7px 7px;font-size:9px}.logo{font-size:19px}}
+
+/* QUIQZO storefront finishing touches */
+.offer-strip{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;margin:0 0 20px}
+.offer-card{border-radius:17px;padding:17px 19px;min-height:105px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.offer-card:first-child{background:linear-gradient(110deg,#e6f7dc,#d2f0bd);color:#164b2b}
+.offer-card:last-child{background:linear-gradient(110deg,#fff0d7,#ffe3b5);color:#714414}
+.offer-card strong{font-size:18px;font-weight:900;letter-spacing:-.4px}
+.offer-card span{font-size:12px;margin-top:5px;opacity:.85}
+.category{display:inline-flex;align-items:center;gap:7px}
+.bottom-nav{display:none}
+@media(max-width:650px){
+ body{padding-bottom:75px}
+ .offer-strip{gap:8px;margin-bottom:15px}
+ .offer-card{min-height:91px;padding:13px;border-radius:14px}
+ .offer-card strong{font-size:15px}
+ .offer-card span{font-size:10px}
+ .bottom-nav{position:fixed;z-index:30;left:10px;right:10px;bottom:9px;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border:1px solid #e7eee6;border-radius:17px;padding:7px 5px;box-shadow:0 6px 25px #173d2525}
+ .bottom-nav button{background:transparent;color:#627268;padding:6px 2px;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:10px}
+ .bottom-nav button span{font-size:19px;line-height:1.1}
+ .bottom-nav button.active{color:#087c45;background:#edf7ef}
+}
 </style>
 </head>
 
@@ -160,6 +181,12 @@ footer{background:#fff;border-top:1px solid #edf0eb;color:#849087;margin-top:20p
 <p>Your neighbourhood essentials, delivered with care. Shop local. Save more. Live easy.</p>
 </section>
 
+
+<section class="offer-strip" aria-label="QUIQZO offers">
+ <div class="offer-card"><strong>🚚 Free delivery</strong><span>On orders of ₹250 or more</span></div>
+ <div class="offer-card"><strong>🥦 Shop local</strong><span>Fresh essentials, nearby</span></div>
+</section>
+
 <input type="text" class="search-box" id="search"
 placeholder="🔍 Search products..." oninput="renderProducts()">
 
@@ -177,6 +204,13 @@ placeholder="🔍 Search products..." oninput="renderProducts()">
 <b>QUIQZO</b>
 <p>Your Local Market, Now Online!</p>
 </footer>
+
+<nav class="bottom-nav" aria-label="Main navigation">
+ <button class="active" onclick="window.scrollTo({top:0,behavior:'smooth'})"><span>⌂</span>Home</button>
+ <button onclick="selectCategory('All');document.getElementById('categories').scrollIntoView({behavior:'smooth',block:'center'})"><span>▦</span>Categories</button>
+ <button onclick="openMyOrders()"><span>▤</span>Orders</button>
+ <button onclick="openCart()"><span>🛒</span>Cart <b id="bottomCartCount">0</b></button>
+</nav>
 
 <!-- CART MODAL -->
 
@@ -380,12 +414,14 @@ function renderCategories(){
 
 document.getElementById("categories").innerHTML=
 
-categoryList.map(c=>`
+categoryList.map(c=>` 
+const icons={All:"✨",Grocery:"🛒",Fruits:"🍎",Vegetables:"🥦",Bakery:"🥐",Dairy:"🥛"};
+
 
 <button class="category ${selectedCategory===c?'active':''}"
 onclick="selectCategory('${c}')">
 
-${c}
+${icons[c]||"🛍️"} <span>${c}</span>
 
 </button>
 
@@ -653,6 +689,8 @@ const count=cart.reduce(
 document.getElementById("cartTotal").innerText="₹"+money(total);
 
 document.getElementById("cartCount").innerText=count;
+const bottomCount=document.getElementById("bottomCartCount");
+if(bottomCount) bottomCount.innerText=count;
 
 const deliveryFee=total>=250?0:25;
 document.getElementById("checkoutBreakdown").innerHTML=
