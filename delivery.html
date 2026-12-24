@@ -40,11 +40,13 @@ function render(){
  $("active").innerHTML=active.map(o=>orderCard(o,"active")).join("")||'<p class="muted">No active deliveries.</p>';
  const done=assigned.filter(o=>(o.status||o.orderStatus)==="Delivered").sort((a,b)=>deliveryTime(b)-deliveryTime(a));
  $("history").innerHTML=done.map(o=>{
-   const dt=deliveryDate(o), earning=Number(o.deliveryEarning||o.deliveryFee||25);
-   return '<div class="order"><span class="badge">Delivered</span><h4>Order '+esc(o.id.slice(-7))+'</h4><p>📅 Delivered: '+esc(dt)+'</p><p>📦 '+(o.items||[]).map(i=>esc(i.name)+" × "+Number(i.qty||1)).join(", ")+'</p><p>Delivery earning: <b>₹'+earning.toFixed(2)+'</b></p></div>';
+   const dt=deliveryDate(o), hasEarning=o.deliveryEarning!==undefined&&o.deliveryEarning!==null&&o.deliveryEarning!=="", earning=hasEarning?Number(o.deliveryEarning):null;
+   return '<div class="order"><span class="badge">Delivered</span><h4>Order '+esc(o.id.slice(-7))+'</h4><p>📅 Delivered: '+esc(dt)+'</p><p>📦 '+(o.items||[]).map(i=>esc(i.name)+" × "+Number(i.qty||1)).join(", ")+'</p><p>Delivery earning: <b>'+(hasEarning?'₹'+earning.toFixed(2):'Pending rate setup')+'</b></p></div>';
  }).join("")||'<p class="muted">No completed deliveries yet.</p>';
  $("count").textContent=done.length;
- $("earnings").textContent="₹"+done.reduce((n,o)=>n+Number(o.deliveryEarning||o.deliveryFee||25),0).toFixed(2);
+ const recorded=done.filter(o=>o.deliveryEarning!==undefined&&o.deliveryEarning!==null&&o.deliveryEarning!=="");
+ $("earnings").textContent="₹"+recorded.reduce((n,o)=>n+Number(o.deliveryEarning||0),0).toFixed(2);
+ $("earnings").title=recorded.length+" of "+done.length+" completed deliveries have an earning recorded";
 }
 function deliveryTime(o){const t=o.deliveredAt||o.updatedAt||o.createdAt;return t&&t.toMillis?t.toMillis():t&&t.seconds?t.seconds*1000:0;}
 function deliveryDate(o){const t=deliveryTime(o);return t?new Date(t).toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"Date unavailable";}
