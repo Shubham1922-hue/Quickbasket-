@@ -198,7 +198,7 @@ placeholder="Full Delivery Address" rows="3"></textarea>
 
 <div id="checkoutShop" class="small-text" style="margin:8px 0"></div>
 
-<h3 id="checkoutTotal">Total: ₹0</h3>
+<div id="checkoutBreakdown" style="margin:12px 0;padding:12px;background:#f5f8f5;border-radius:10px"></div>
 
 <div style="margin-top:15px;padding:15px;background:#e8f7ed;border-radius:10px">
 
@@ -584,7 +584,13 @@ document.getElementById("cartTotal").innerText="₹"+money(total);
 
 document.getElementById("cartCount").innerText=count;
 
-document.getElementById("checkoutTotal").innerText="Total: ₹"+money(total);
+const deliveryFee=total>=250?0:25;
+document.getElementById("checkoutBreakdown").innerHTML=
+  '<p style="margin:4px 0">Subtotal: <b>₹'+money(total)+'</b></p>'+
+  '<p style="margin:4px 0">Delivery: <b>'+(deliveryFee===0?'<span style="color:#087c45">FREE</span>':'₹'+money(deliveryFee))+'</b></p>'+
+  '<hr style="border:0;border-top:1px solid #ddd;margin:8px 0">'+
+  '<h3 style="margin:4px 0">Total: ₹'+money(total+deliveryFee)+'</h3>'+
+  '<p style="margin:6px 0;color:#087c45;font-size:13px">'+(deliveryFee===0?'You unlocked FREE delivery!':'Add ₹'+money(250-total)+' more for FREE delivery.')+'</p>';
 
 document.getElementById("checkoutShop").innerText=
 cart.length?"Shop: "+(cart[0].shopName||"Local Store"):"";
@@ -942,6 +948,9 @@ const subtotal=cart.reduce(
 (sum,item)=>sum+(Number(item.price)*item.qty),0
 );
 
+const deliveryFee=subtotal>=250?0:25;
+const orderTotal=subtotal+deliveryFee;
+
 const orderId="QB"+Date.now();
 
 const order={
@@ -980,9 +989,9 @@ imageUrl:item.imageUrl||""
 
 subtotal,
 
-total:subtotal,
-
-deliveryFee:0,
+total:orderTotal,
+	deliveryFee,
+	freeDelivery:deliveryFee===0,
 
 date:new Date().toLocaleString("en-IN"),
 
@@ -1015,7 +1024,7 @@ try{
     pin:deliveryPin,
     createdAt:firebase.firestore.FieldValue.serverTimestamp()
   });
-  alert("Order placed successfully! Order ID: "+orderId+"\\nDelivery OTP ग्राहकाच्या My Orders मध्ये दिसेल.");
+  alert("Order placed successfully! Order ID: "+orderId+"\\nOrder Total: ₹"+money(orderTotal)+" (Delivery: "+(deliveryFee===0?"FREE":"₹"+deliveryFee)+")\\nDelivery OTP ग्राहकाच्या My Orders मध्ये दिसेल.");
 }catch(otpError){
   console.error("Order saved but delivery OTP could not be saved:",otpError);
   alert("Order तयार झाली आहे! Order ID: "+orderId+"\\nपण Delivery OTP save झाला नाही. Admin/Rules मध्ये deliveryOtps permission तपासावी. ही Order पुन्हा place करू नका.");
