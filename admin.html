@@ -373,16 +373,14 @@ footer{
 
  <section class="card">
 
-  <h3>💳 Payments & Payouts</h3>
-
-  <p class="small-text">
-   Payment gateway and merchant payout integration will be added
-   after backend development.
-  </p>
-
-  <br>
-
-  <span class="badge">Coming Soon</span>
+  <h3>💳 Delivery Payout Ledger</h3>
+  <p class="small-text">Delivered orders are listed below. Only the actual deliveryEarning saved on an order is counted; customer delivery fees are never treated as partner earnings.</p>
+  <div class="stats-grid" style="margin:12px 0">
+   <div class="stat"><span>Recorded partner payout</span><b id="recordedPayoutTotal">₹0</b></div>
+   <div class="stat"><span>Rate not configured</span><b id="payoutRateMissing">0</b></div>
+  </div>
+  <div id="payoutLedger"><p class="empty">Payout records will appear when orders are delivered.</p></div>
+  <p class="small-text">Automatic bank/UPI transfers and payout rates are not enabled. Configure and verify partner rates before making payments.</p>
 
  </section>
 
@@ -474,7 +472,25 @@ function listenAdminData(){
     renderPartners();refreshStats();
   },e=>console.error("Delivery partners:",e));
 }
+function renderPayoutLedger(){
+ const done=adminOrders.filter(o=>(o.orderStatus||o.status)==="Delivered").sort((a,b)=>{
+  const ta=a.deliveredAt&&a.deliveredAt.seconds?a.deliveredAt.seconds:0;
+  const tb=b.deliveredAt&&b.deliveredAt.seconds?b.deliveredAt.seconds:0;
+  return tb-ta;
+ });
+ const recorded=done.filter(o=>o.deliveryEarning!==undefined&&o.deliveryEarning!==null&&o.deliveryEarning!=="");
+ const total=recorded.reduce((n,o)=>n+Number(o.deliveryEarning||0),0);
+ const totalEl=document.getElementById("recordedPayoutTotal"),missingEl=document.getElementById("payoutRateMissing"),box=document.getElementById("payoutLedger");
+ if(totalEl)totalEl.textContent=money(total);
+ if(missingEl)missingEl.textContent=String(done.length-recorded.length);
+ if(!box)return;
+ box.innerHTML=done.length?done.map(o=>{
+  const has=o.deliveryEarning!==undefined&&o.deliveryEarning!==null&&o.deliveryEarning!=="";
+  return '<div class="item"><h4>Order '+esc(o.id.slice(-8))+'</h4><p>Partner: '+esc(o.assignedPartnerName||o.deliveryPartnerName||o.assignedPartnerUid||"Not assigned")+'</p><p>Status: Delivered | Customer delivery fee: '+money(o.deliveryFee)+'</p><p>Partner earning: <b>'+(has?money(o.deliveryEarning):'Rate not configured')+'</b></p></div>';
+ }).join(""):'<p class="empty">No delivered orders yet.</p>';
+}
 function refreshStats(){
+  renderPayoutLedger();
   document.getElementById("customers").textContent="—";
   document.getElementById("merchants").textContent=adminMerchants.length;
   document.getElementById("partners").textContent=adminPartners.length;
