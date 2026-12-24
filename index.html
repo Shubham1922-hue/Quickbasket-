@@ -62,6 +62,76 @@ footer{text-align:center;padding:25px;color:#777;font-size:13px}
 .hero h2{font-size:21px}
 .modal-content{margin:20px auto}
 }
+
+/* QUIQZO premium quick-commerce redesign */
+:root{--q-green:#0b6b3a;--q-deep:#064b2a;--q-lime:#c9f36a;--q-ink:#17251d;--q-muted:#718078;--q-bg:#f7f8f4}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--q-bg);color:var(--q-ink);letter-spacing:-.1px}
+header{background:#fff;color:var(--q-ink);padding:13px 18px;box-shadow:0 3px 18px #173d2510;border-bottom:1px solid #edf1ec}
+.header-top{max-width:1180px;margin:auto;flex-wrap:nowrap}
+.logo{font-size:25px;font-weight:900;letter-spacing:-1.2px;color:var(--q-deep);display:flex;align-items:center}
+.logo img{width:38px!important;height:38px!important;border-radius:12px!important;margin-right:9px!important}
+.dashboard-title{font-size:11px;color:#75847a;margin:3px 0 0 47px;letter-spacing:.4px;text-transform:uppercase;font-weight:700}
+.header-buttons{gap:7px;justify-content:flex-end}
+.header-buttons button{border-radius:12px;padding:10px 13px;background:#f1f7f1;color:var(--q-deep);font-size:12px;white-space:nowrap}
+.header-buttons button:last-child{background:var(--q-green);color:#fff}
+.header-buttons #customerAccountBtn{background:#f1f7f1;color:var(--q-deep)}
+.container{max-width:1180px;padding:20px 18px 35px}
+.hero{position:relative;overflow:hidden;min-height:205px;padding:30px 32px;border-radius:24px;margin:4px 0 22px;background:linear-gradient(112deg,#073f27 0%,#087b43 58%,#39a85b 100%);box-shadow:0 12px 30px #0b6b3a26;display:flex;flex-direction:column;justify-content:center}
+.hero:after{content:"🥬";position:absolute;right:8%;top:8px;font-size:118px;opacity:.17;transform:rotate(-15deg);filter:drop-shadow(0 8px 12px #002b17)}
+.hero:before{content:"";position:absolute;width:240px;height:240px;border:1px solid #ffffff22;border-radius:50%;right:-35px;bottom:-160px;box-shadow:0 0 0 24px #ffffff0c,0 0 0 48px #ffffff08}
+.hero h2{position:relative;z-index:1;color:#fff;font-size:clamp(25px,4vw,36px);line-height:1.12;max-width:570px;margin-bottom:10px;font-weight:850;letter-spacing:-1px}
+.hero p{position:relative;z-index:1;color:#e1f5e8;font-size:14px;max-width:430px;line-height:1.6}
+.search-box{display:block;max-width:760px;margin:0 auto 19px;padding:16px 18px 16px 48px;border:1px solid #e4eae3;border-radius:15px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23718078' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 17px center;box-shadow:0 4px 16px #163d2410;font-size:14px}
+.search-box:focus{border-color:#68b889;box-shadow:0 0 0 4px #0b6b3a12;outline:none}
+.categories{gap:9px;padding:4px 2px 14px;margin-bottom:9px;scrollbar-width:none}
+.categories::-webkit-scrollbar{display:none}
+.category{border:1px solid #e4ebe3;background:#fff;color:#42564a;border-radius:30px;padding:10px 17px;font-size:12px;box-shadow:0 2px 7px #173d2508}
+.category.active{background:var(--q-deep);color:#fff;border-color:var(--q-deep);box-shadow:0 5px 12px #064b2a26}
+.section-title{font-size:21px;font-weight:850;letter-spacing:-.6px;color:#183b28;margin:17px 0 14px}
+.product-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.product{position:relative;padding:12px;border:1px solid #edf0eb;border-radius:17px;box-shadow:0 3px 13px #183b2809;gap:8px;transition:transform .18s ease,box-shadow .18s ease}
+.product:hover{transform:translateY(-3px);box-shadow:0 10px 24px #183b2815}
+.product-image{height:145px;background:linear-gradient(145deg,#f5f9f3,#edf5eb);border-radius:12px;font-size:48px}
+.product-image img{mix-blend-mode:multiply}
+.product h4{font-size:14px;line-height:1.35;font-weight:750;color:#20382a;min-height:37px}
+.product p{font-size:11px;color:#87928a}
+.price{color:#153e28;font-size:17px;font-weight:850}
+.primary{background:var(--q-green);border-radius:10px;padding:10px 12px;font-size:12px;box-shadow:0 3px 8px #0b6b3a20}
+.quantity-control{border-radius:10px;background:#e9f6ed}
+.quantity-control button{border-radius:8px;background:var(--q-green)}
+.empty{font-size:14px}
+footer{background:#fff;border-top:1px solid #edf0eb;color:#849087;margin-top:20px}
+.modal{backdrop-filter:blur(5px)}
+.modal-content{border-radius:20px;box-shadow:0 20px 60px #001b0d30;padding:22px}
+.modal-header h2{font-size:20px;color:#173d27}
+.close{border-radius:10px}
+.cart-item{border-color:#edf1ec}
+.full-btn{background:var(--q-green);border-radius:11px;padding:13px}
+.form-input{border-radius:10px;border-color:#e3e9e2}
+.order-card{border-radius:15px;background:#fff;border-color:#e9eee8}
+@media(max-width:650px){
+ header{padding:10px 12px}
+ .header-top{align-items:center;gap:7px}
+ .logo{font-size:21px}
+ .logo img{width:32px!important;height:32px!important}
+ .dashboard-title{margin-left:40px;font-size:9px}
+ .header-buttons{gap:5px}
+ .header-buttons button{padding:8px 9px;font-size:10px;border-radius:10px}
+ .container{padding:13px 12px 28px}
+ .hero{min-height:185px;padding:23px 20px;border-radius:19px}
+ .hero:after{right:2%;top:25px;font-size:82px}
+ .hero h2{font-size:26px;max-width:78%}
+ .hero p{font-size:12px;max-width:75%}
+ .search-box{padding:14px 14px 14px 44px;margin-bottom:14px}
+ .categories{gap:7px}
+ .category{padding:9px 14px}
+ .section-title{font-size:19px}
+ .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .product{padding:9px;border-radius:14px}
+ .product-image{height:120px}
+ .product h4{font-size:13px}
+}
+@media(max-width:380px){.header-buttons button{padding:7px 7px;font-size:9px}.logo{font-size:19px}}
 </style>
 </head>
 
@@ -86,8 +156,8 @@ footer{text-align:center;padding:25px;color:#777;font-size:13px}
 <div class="container">
 
 <section class="hero">
-<h2>Your Local Market, Now Online!</h2>
-<p>Shop groceries and daily essentials from your local stores.</p>
+<h2>Fresh groceries.<br>Faster to your door.</h2>
+<p>Your neighbourhood essentials, delivered with care. Shop local. Save more. Live easy.</p>
 </section>
 
 <input type="text" class="search-box" id="search"
