@@ -229,12 +229,12 @@ footer{text-align:center;padding:18px;color:#839087;font-size:12px}
 </section>
 
 <section class="card">
-<h3>➕ Add / Update Product</h3>
+<h3>➕ Submit Product to QUIQZO</h3>
 
 <label>Product Name</label>
 <input id="productName" placeholder="e.g. Aashirvaad Atta 5 kg">
 
-<label>Product Price (₹)</label>
+<label>तुमचा खरेदी / बेस दर (₹)</label>
 <input id="productPrice" type="number" min="0.01" step="0.01">
 
 <label>Category</label>
@@ -255,17 +255,16 @@ footer{text-align:center;padding:18px;color:#839087;font-size:12px}
 <img id="photoPreview" class="photo-preview" alt="Product preview">
 
 <p class="upload-note">
-मोबाईल Gallery किंवा Camera मधून फोटो निवडा.
-फोटो Cloudinary वर Upload होईल.
-कमाल आकार 5 MB.
+तुमचा खरेदी / बेस दर भरा. QUIQZO अंतिम ग्राहक किंमत ठरवेल. तुमचा बेस दर आणि QUIQZO चे मार्जिन ग्राहकांना किंवा इतर Merchant ला दिसणार नाही.
+<br>मोबाईल Gallery किंवा Camera मधून फोटो निवडा. कमाल आकार 5 MB.
 </p>
 
 <label>किंवा Product Photo URL</label>
 <input id="productImage" type="url" placeholder="https://...">
 
-<button class="primary full" id="saveProductButton" onclick="addProduct()">Add Product</button>
+<button class="primary full" id="saveProductButton" onclick="addProduct()">Submit Product</button>
 
-<button class="secondary full hidden" id="cancelEditButton" onclick="cancelEdit()">Cancel Edit</button>
+<button class="secondary full hidden" id="cancelEditButton" onclick="cancelEdit()">Clear Form</button>
 
 <p id="photoUploadStatus" class="small"></p>
 </section>
@@ -627,259 +626,77 @@ async function uploadProductPhoto(file) {
   return result.secure_url;
 }
 
-/* ADD / UPDATE PRODUCT */
+/* SUBMIT PRODUCT FOR QUIQZO PRICE REVIEW */
 async function addProduct() {
-  const name = document.getElementById("productName").value.trim();
-  const price = Number(document.getElementById("productPrice").value);
-  const category = document.getElementById("productCategory").value;
-  const stock = Number(document.getElementById("productStock").value);
-  const imageUrlInput = document.getElementById("productImage").value.trim();
-
-  const button = document.getElementById("saveProductButton");
-  const status = document.getElementById("photoUploadStatus");
-
-  if (!name || !price || price <= 0 || stock < 0 ||
-      document.getElementById("productStock").value === "") {
-    status.textContent = "Please enter valid product details.";
-    return;
+  const name=document.getElementById("productName").value.trim();
+  const basePrice=Number(document.getElementById("productPrice").value);
+  const category=document.getElementById("productCategory").value;
+  const stock=Number(document.getElementById("productStock").value);
+  const imageUrlInput=document.getElementById("productImage").value.trim();
+  const button=document.getElementById("saveProductButton");
+  const status=document.getElementById("photoUploadStatus");
+  if(!name||!Number.isFinite(basePrice)||basePrice<=0||!Number.isInteger(stock)||stock<0){
+    status.textContent="योग्य Product नाव, खरेदी दर आणि Stock भरा.";return;
   }
-
-  if (!currentMerchant || currentMerchant.approvalStatus !== "approved") {
-    status.textContent = "Admin approval मिळाल्यानंतरच Product add/update करता येईल.";
-    return;
+  if(!currentMerchant||currentMerchant.approvalStatus!=="approved"){
+    status.textContent="Admin approval मिळाल्यानंतरच Product submit करता येईल.";return;
   }
-
-  button.disabled = true;
-
-  try {
-    let imageUrl = imageUrlInput;
-
-    if (selectedPhotoFile) {
-      status.textContent = "Uploading product photo...";
-      imageUrl = await uploadProductPhoto(selectedPhotoFile);
-    }
-
-    status.textContent = "Saving product...";
-
-    const productData = {
-      name: name,
-      price: price,
-      category: category,
-      stock: stock,
-      imageUrl: imageUrl,
-      merchantUid: currentMerchantUid,
-      shopName: currentMerchant?.name || "",
-      active: true,
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-    };
-
-    if (editingId) {
-      await db.collection("products").doc(editingId).update(productData);
-      status.textContent = "Product updated successfully!";
-    } else {
-      productData.approved = false;
-      productData.createdAt =
-        firebase.firestore.FieldValue.serverTimestamp();
-
-      await db.collection("products").add(productData);
-      status.textContent = "Product added successfully!";
-    }
-
+  button.disabled=true;
+  try{
+    let imageUrl=imageUrlInput;
+    if(selectedPhotoFile){status.textContent="Uploading product photo...";imageUrl=await uploadProductPhoto(selectedPhotoFile);}
+    status.textContent="QUIQZO कडे किंमत तपासणीसाठी पाठवत आहे...";
+    await db.collection("productSubmissions").add({
+      name,basePrice,category,stock,imageUrl,
+      merchantUid:currentMerchantUid,
+      shopName:currentMerchant?.name||"",
+      status:"pending",
+      createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    status.textContent="Product पाठवला! QUIQZO final price ठरवून approve करेल.";
     cancelEdit();
-
-  } catch (error) {
-    console.error(error);
-    status.textContent = "Error: " + error.message;
-
-  } finally {
-    button.disabled = false;
-    button.textContent = "Add Product";
-  }
+  }catch(error){console.error(error);status.textContent="Error: "+error.message;}
+  finally{button.disabled=false;button.textContent="Submit Product";}
 }
-     </script>
-     <script>
 
-/* LISTEN TO MERCHANT PRODUCTS */
-function listenToProducts() {
-  if (unsubscribeProducts) unsubscribeProducts();
-
-  unsubscribeProducts = db.collection("products")
-    .where("merchantUid", "==", currentMerchantUid)
-    .onSnapshot(snapshot => {
-
-      productsCache = [];
-
-      snapshot.forEach(doc => {
-        productsCache.push({
-          id: doc.id,
-          ...doc.data()
-        });
-      });
-
-      document.getElementById("totalProducts").textContent =
-        productsCache.length;
-
+/* MERCHANT SEES ONLY OWN SUBMISSIONS AND THEIR STATUS */
+function listenToProducts(){
+  if(unsubscribeProducts)unsubscribeProducts();
+  unsubscribeProducts=db.collection("productSubmissions")
+    .where("merchantUid","==",currentMerchantUid)
+    .onSnapshot(snapshot=>{
+      productsCache=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
+      document.getElementById("totalProducts").textContent=productsCache.length;
       showProducts();
-
-    }, error => {
-      console.error("Products error:", error);
-
-      document.getElementById("productList").innerHTML =
-        '<p class="empty">Unable to load products.</p>';
+    },error=>{
+      console.error("Product submissions:",error);
+      document.getElementById("productList").innerHTML='<p class="empty">Product requests load होत नाहीत. कृपया पुन्हा प्रयत्न करा.</p>';
     });
 }
-
-/* SHOW PRODUCTS */
-function showProducts() {
-  const list = document.getElementById("productList");
-  const search = document.getElementById("productSearch")
-    .value.trim().toLowerCase();
-
-  const filtered = productsCache.filter(product =>
-    (product.name || "").toLowerCase().includes(search)
-  );
-
-  if (!filtered.length) {
-    list.innerHTML =
-      '<p class="empty">No products found. Add your first product!</p>';
-    return;
-  }
-
-  list.innerHTML = filtered.map(product => {
-
-    const photo = product.imageUrl
-      ? `<img src="${escapeHTML(product.imageUrl)}" alt="Product">`
-      : `<span style="font-size:30px">🛒</span>`;
-
-    return `
-      <div class="product">
-
-        <div class="product-thumb">
-          ${photo}
-        </div>
-
-        <div class="product-info">
-          <h4>${escapeHTML(product.name || "")}</h4>
-
-          <p>
-            ${escapeHTML(product.category || "")}
-            · Stock: ${Number(product.stock || 0)}
-          </p>
-
-          <h4 style="color:#078d50;margin-top:6px">
-            ₹${Number(product.price || 0).toFixed(2)}
-          </h4>
-
-          <div class="product-actions">
-            <button class="edit"
-              onclick="editProduct('${product.id}')">
-              Edit
-            </button>
-
-            <button class="delete"
-              onclick="deleteProduct('${product.id}')">
-              Delete
-            </button>
-          </div>
-        </div>
-
-      </div>
-    `;
+function showProducts(){
+  const list=document.getElementById("productList");
+  const search=document.getElementById("productSearch").value.trim().toLowerCase();
+  const filtered=productsCache.filter(p=>(p.name||"").toLowerCase().includes(search));
+  if(!filtered.length){list.innerHTML='<p class="empty">अजून Product पाठवलेला नाही.</p>';return;}
+  list.innerHTML=filtered.map(p=>{
+    const photo=p.imageUrl?'<img src="'+escapeHTML(p.imageUrl)+'" alt="Product">':'<span style="font-size:30px">🛒</span>';
+    const status=p.status==="approved"?"✓ Approved":p.status==="rejected"?"Rejected":"Price review pending";
+    return '<div class="product"><div class="product-thumb">'+photo+'</div><div class="product-info"><h4>'+escapeHTML(p.name||"")+'</h4><p>'+escapeHTML(p.category||"")+' · Stock: '+Number(p.stock||0)+'</p><p><b>'+status+'</b></p></div></div>';
   }).join("");
 }
-
-/* EDIT PRODUCT */
-function editProduct(id) {
-  const product = productsCache.find(item => item.id === id);
-
-  if (!product) return;
-
-  editingId = id;
-
-  document.getElementById("productName").value =
-    product.name || "";
-
-  document.getElementById("productPrice").value =
-    product.price || "";
-
-  document.getElementById("productCategory").value =
-    product.category || "Grocery";
-
-  document.getElementById("productStock").value =
-    product.stock ?? 0;
-
-  document.getElementById("productImage").value =
-    product.imageUrl || "";
-
-  selectedPhotoFile = null;
-
-  document.getElementById("productPhotoFile").value = "";
-
-  const preview = document.getElementById("photoPreview");
-
-  if (product.imageUrl) {
-    preview.src = product.imageUrl;
-    preview.style.display = "block";
-  } else {
-    preview.style.display = "none";
-  }
-
-  document.getElementById("saveProductButton").textContent =
-    "Update Product";
-
-  document.getElementById("cancelEditButton")
-    .classList.remove("hidden");
-
-  document.getElementById("photoUploadStatus").textContent =
-    "Editing: " + product.name;
-
-  window.scrollTo({
-    top: document.querySelector("#productName").getBoundingClientRect().top +
-      window.scrollY - 100,
-    behavior: "smooth"
-  });
+function cancelEdit(){
+  editingId=null;selectedPhotoFile=null;
+  document.getElementById("productName").value="";
+  document.getElementById("productPrice").value="";
+  document.getElementById("productCategory").value="Grocery";
+  document.getElementById("productStock").value="";
+  document.getElementById("productImage").value="";
+  document.getElementById("productPhotoFile").value="";
+  document.getElementById("photoPreview").style.display="none";
+  document.getElementById("saveProductButton").textContent="Submit Product";
+  document.getElementById("cancelEditButton").classList.add("hidden");
 }
-
-/* CANCEL EDIT */
-function cancelEdit() {
-  editingId = null;
-  selectedPhotoFile = null;
-
-  document.getElementById("productName").value = "";
-  document.getElementById("productPrice").value = "";
-  document.getElementById("productCategory").value = "Grocery";
-  document.getElementById("productStock").value = "";
-  document.getElementById("productImage").value = "";
-  document.getElementById("productPhotoFile").value = "";
-
-  document.getElementById("photoPreview").style.display = "none";
-
-  document.getElementById("saveProductButton").textContent =
-    "Add Product";
-
-  document.getElementById("cancelEditButton")
-    .classList.add("hidden");
-}
-
-/* DELETE PRODUCT */
-async function deleteProduct(id) {
-  const product = productsCache.find(item => item.id === id);
-
-  if (!product) return;
-
-  if (!confirm("Delete " + product.name + "?")) return;
-
-  try {
-    await db.collection("products").doc(id).delete();
-
-    alert("Product deleted successfully!");
-
-  } catch (error) {
-    console.error(error);
-    alert("Unable to delete product: " + error.message);
-  }
-}
-
 /* LISTEN TO MERCHANT ORDERS */
 function listenToOrders() {
   if (unsubscribeOrders) unsubscribeOrders();
