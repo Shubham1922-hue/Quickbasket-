@@ -153,6 +153,8 @@ placeholder="Password (Minimum 6 characters)">
 
 <button class="full-btn" onclick="loginCustomer()">Login</button>
 
+<button type="button" style="width:100%;background:#eef7f0;color:#087c45;margin-top:8px" onclick="resetCustomerPassword()">Forgot Password? / Password विसरलात?</button>
+
 <p class="small-text" id="loginMessage" style="margin-top:10px"></p>
 
 </div>
@@ -745,6 +747,30 @@ message.innerText=error.message;
 
 }
 
+}
+
+/* CUSTOMER PASSWORD RESET */
+async function resetCustomerPassword(){
+  const email=document.getElementById("customerEmail").value.trim();
+  const message=document.getElementById("loginMessage");
+  if(!email){
+    message.innerText="आधी Email Address भरा.";
+    document.getElementById("customerEmail").focus();
+    return;
+  }
+  try{
+    await auth.sendPasswordResetEmail(email);
+    message.innerText="Password reset link या Gmail वर पाठवली आहे. Inbox आणि Spam तपासा.";
+  }catch(error){
+    console.error("Password reset error:",error);
+    if(error.code==="auth/user-not-found"){
+      message.innerText="या Gmail वर Customer account सापडले नाही.";
+    }else if(error.code==="auth/invalid-email"){
+      message.innerText="Email Address योग्य नाही.";
+    }else{
+      message.innerText="Reset email पाठवता आली नाही: "+error.message;
+    }
+  }
 }
 
 /* LOGIN CUSTOMER */
