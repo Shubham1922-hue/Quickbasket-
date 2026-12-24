@@ -108,28 +108,30 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Merchant requests are private: only the submitting merchant and Admin can read them.
+    match /productSubmissions/{submissionId} {
+      allow create: if isApprovedMerchant(request.auth.uid)
+        && request.resource.data.merchantUid == request.auth.uid
+        && request.resource.data.status == "pending"
+        && request.resource.data.basePrice is number
+        && request.resource.data.basePrice > 0
+        && request.resource.data.name is string
+        && request.resource.data.stock is number;
+      allow read: if isAdmin() || (signedIn() && resource.data.merchantUid == request.auth.uid);
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Public product documents contain only customer-facing selling price.
+    // Merchant base costs and margin are stored separately below.
     match /products/{productId} {
-      // Public customers may read products only after admin approval and activation.
-      // Do not require a merchant lookup here: Firestore rules are not filters,
-      // so that per-document lookup can reject a valid collection query.
-      allow read: if (
-        resource.data.active == true && resource.data.approved == true
-      ) || (signedIn() && (resource.data.merchantUid == request.auth.uid || isAdmin()));
-      allow create: if signedIn() && isApprovedMerchant(request.auth.uid)
-        && request.resource.data.merchantUid == request.auth.uid
-        && request.resource.data.approved == false;
-      allow update: if (
-        signedIn() && isApprovedMerchant(request.auth.uid)
-        && resource.data.merchantUid == request.auth.uid
-        && request.resource.data.merchantUid == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(["name", "price", "category", "stock", "imageUrl", "shopName", "active", "updatedAt"])
-      ) || (
-        isAdmin() && request.resource.data.merchantUid == resource.data.merchantUid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["approved", "active", "updatedAt"])
-      );
-      allow delete: if signedIn() && isApprovedMerchant(request.auth.uid)
-        && resource.data.merchantUid == request.auth.uid;
+      allow read: if (resource.data.active == true && resource.data.approved == true) || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Private cost and margin records: never readable by merchants or customers.
+    match /productCosts/{productId} {
+      allow read, create, update, delete: if isAdmin();
     }
 
 
