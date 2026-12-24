@@ -302,12 +302,11 @@ footer{
 
  <section class="card">
 
-  <h3>🛍️ Product Approval</h3>
-
-  <p class="small-text">
-   Review products added by merchants.
-  </p>
-
+  <h3>🛍️ Merchant Product Requests & Pricing</h3>
+  <p class="small-text">Merchant चा बेस दर फक्त Admin ला दिसतो. येथे अंतिम ग्राहक किंमत ठरवा. Base cost आणि margin स्वतंत्र private collection मध्ये राहतील.</p>
+  <div id="submissionList"><p class="empty">Loading product requests...</p></div>
+  <hr style="margin:16px 0;border:0;border-top:1px solid #eee">
+  <h3>🛍️ Existing Live Products</h3>
   <div id="productList"></div>
 
  </section>
@@ -411,8 +410,8 @@ if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 const ADMIN_UID = "zt45HeyVJIhTUxtn8hXYWzOvXO93";
-let stopOrders=null, stopProducts=null, stopMerchants=null, stopPartners=null;
-let adminOrders=[], adminProducts=[], adminMerchants=[], adminPartners=[];
+let stopOrders=null, stopProducts=null, stopSubmissions=null, stopMerchants=null, stopPartners=null;
+let adminOrders=[], adminProducts=[], adminSubmissions=[], adminMerchants=[], adminPartners=[];
 
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));}
 function money(v){return "₹"+Number(v||0).toFixed(0);}
@@ -433,7 +432,7 @@ async function adminLogin(){
   }catch(e){msg.textContent="Login failed: "+e.message;}
 }
 async function adminLogout(){stopAll();await auth.signOut();}
-function stopAll(){[stopOrders,stopProducts,stopMerchants,stopPartners].forEach(fn=>{if(fn)fn();});stopOrders=stopProducts=stopMerchants=stopPartners=null;}
+function stopAll(){[stopOrders,stopProducts,stopSubmissions,stopMerchants,stopPartners].forEach(fn=>{if(fn)fn();});stopOrders=stopProducts=stopSubmissions=stopMerchants=stopPartners=null;}
 function showAdmin(){
   document.getElementById("adminLogin").style.display="none";
   document.getElementById("adminMain").style.display="block";
@@ -462,6 +461,10 @@ function listenAdminData(){
     adminProducts=s.docs.map(d=>({id:d.id,...d.data()}));
     renderProducts();refreshStats();
   },e=>console.error("Products:",e));
+  stopSubmissions=db.collection("productSubmissions").onSnapshot(s=>{
+    adminSubmissions=s.docs.map(d=>({id:d.id,...d.data()}));
+    renderSubmissions();
+  },e=>console.error("Product submissions:",e));
   stopMerchants=db.collection("merchants").onSnapshot(s=>{
     adminMerchants=s.docs.map(d=>({id:d.id,...d.data()}));
     renderMerchants();refreshStats();
@@ -501,6 +504,38 @@ async function updateOrderStatus(id,status){
  try{await db.collection("orders").doc(id).update({orderStatus:status,status:status,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});}
  catch(e){alert("Order update failed: "+e.message);}
 }
+function renderSubmissions(){
+ const box=document.getElementById("submissionList");
+ if(!adminSubmissions.length){box.innerHTML='<p class="empty">नवीन Product requests नाहीत.</p>';return;}
+ box.innerHTML=adminSubmissions.map(s=>{
+  const status=s.status||"pending";
+  const controls=status==="pending"
+   ? '<label>Customer Selling Price (₹)</label><input type="number" min="0.01" step="0.01" id="sell-'+esc(s.id)+'" placeholder="Final customer price"><button class="approve" onclick="approveSubmission(\''+esc(s.id)+'\')">Set Price & Publish</button> <button class="reject" onclick="rejectSubmission(\''+esc(s.id)+'\')">Reject</button>'
+   : '<span class="badge">'+esc(status.toUpperCase())+'</span>';
+  return '<div class="item"><h4>'+esc(s.name)+'</h4><p>Shop: '+esc(s.shopName||s.merchantUid)+'</p><p>Merchant Base Rate: <b>'+money(s.basePrice)+'</b> | Stock: '+Number(s.stock||0)+'</p><p>Category: '+esc(s.category||"")+'</p>'+controls+'</div>';
+ }).join("");
+}
+async function approveSubmission(id){
+ const s=adminSubmissions.find(x=>x.id===id);if(!s||s.status!=="pending")return;
+ const input=document.getElementById("sell-"+id),sellingPrice=Number(input?.value),basePrice=Number(s.basePrice);
+ if(!Number.isFinite(sellingPrice)||sellingPrice<=0||sellingPrice<basePrice){alert("Selling price हा Merchant base rate पेक्षा कमी नसावा.");return;}
+ try{
+  const productRef=db.collection("products").doc();
+  await db.runTransaction(async tx=>{
+   const fresh=await tx.get(db.collection("productSubmissions").doc(id));
+   if(!fresh.exists||fresh.data().status!=="pending")throw new Error("ही request आधीच process झाली आहे.");
+   const d=fresh.data();
+   tx.set(productRef,{name:d.name,price:sellingPrice,category:d.category,stock:Number(d.stock||0),imageUrl:d.imageUrl||"",merchantUid:d.merchantUid,shopName:d.shopName||"",active:true,approved:true,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+   tx.set(db.collection("productCosts").doc(productRef.id),{productId:productRef.id,submissionId:id,merchantUid:d.merchantUid,basePrice:Number(d.basePrice),sellingPrice,margin:sellingPrice-Number(d.basePrice),createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+   tx.update(db.collection("productSubmissions").doc(id),{status:"approved",publishedProductId:productRef.id,finalPrice:sellingPrice,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  });
+  alert("Product final price सह publish झाला. Margin फक्त Admin ला दिसेल.");
+ }catch(e){alert("Publish failed: "+e.message);}
+}
+async function rejectSubmission(id){
+ try{await db.collection("productSubmissions").doc(id).update({status:"rejected",updatedAt:firebase.firestore.FieldValue.serverTimestamp()});}
+ catch(e){alert("Reject failed: "+e.message);}
+}
 function renderProducts(){
  const box=document.getElementById("productList");
  if(!adminProducts.length){box.innerHTML='<p class="empty">No Products Available.</p>';return;}
@@ -535,7 +570,7 @@ async function setPartnerApproval(id,status){
  try{await db.collection("deliveryPartners").doc(id).update({approvalStatus:status,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});}
  catch(e){alert("Partner approval failed: "+e.message);}
 }
-function refreshDashboard(){refreshStats();renderOrders();renderProducts();renderMerchants();renderPartners();}
+function refreshDashboard(){refreshStats();renderOrders();renderProducts();renderSubmissions();renderMerchants();renderPartners();}
 </script>
 
 </body>
