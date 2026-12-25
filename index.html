@@ -1055,11 +1055,7 @@ id:orderId,
 
 customerUid:user.uid,
 
-customerEmail:user.email||"",
-
 name,
-
-mobile,
 
 address,
 
@@ -1105,8 +1101,15 @@ paymentStatus:"Pending"
 
 try{
 
-// Save the order first so a separate OTP permission issue cannot cancel checkout.
+// Keep private contact details outside the order document: delivery partners and merchants can read orders.
 await db.collection("orders").doc(orderId).set(order);
+await db.collection("customerContacts").doc(orderId).set({
+  orderId,
+  customerUid:user.uid,
+  mobile,
+  email:user.email||"",
+  createdAt:firebase.firestore.FieldValue.serverTimestamp()
+});
 
 cart=[];
 saveCart();
