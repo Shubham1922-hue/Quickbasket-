@@ -212,7 +212,7 @@ footer{
 
 </header>
 
-<section id="adminLogin" class="container" style="max-width:460px"><div class="card"><h3>🔐 Admin Login</h3><input id="adminEmail" type="email" placeholder="Admin Email"><input id="adminPassword" type="password" placeholder="Password"><button class="primary full-btn" onclick="adminLogin()">Login Securely</button><p id="adminLoginMessage" class="small-text"></p></div></section>
+<section id="adminLogin" class="container" style="max-width:460px"><div class="card"><h3>🔐 Admin Login</h3><input id="adminEmail" type="email" placeholder="Admin Email"><input id="adminPassword" type="password" placeholder="Password"><button class="primary full-btn" onclick="adminLogin()">Login Securely</button><button type="button" class="full-btn" style="background:#e8f7ee;color:#087c45;margin-top:8px" onclick="resetAdminPassword()">Forgot Password? / Password विसरलात?</button><p id="adminLoginMessage" class="small-text"></p></div></section>
 
 <main class="container" id="adminMain" style="display:none">
 
@@ -414,7 +414,7 @@ let adminOrders=[], adminProducts=[], adminSubmissions=[], adminMerchants=[], ad
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));}
 function money(v){return "₹"+Number(v||0).toFixed(0);}
 
-async function adminLogin(){
+async function resetAdminPassword(){\n const email=document.getElementById("adminEmail").value.trim();\n const msg=document.getElementById("adminLoginMessage");\n if(!email){msg.textContent="आधी Admin Email टाका.";return;}\n try{await auth.sendPasswordResetEmail(email);msg.textContent="Password reset email पाठवला. Inbox/Spam तपासा.";alert("Password reset email sent. Inbox आणि Spam folder तपासा.");}\n catch(e){msg.textContent="Reset email पाठवता आला नाही: "+e.message;}\n}\n\nasync function adminLogin(){
   const msg=document.getElementById("adminLoginMessage");
   msg.textContent="Please wait...";
   try{
