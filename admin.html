@@ -408,8 +408,8 @@ if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 const ADMIN_UID = "zt45HeyVJIhTUxtn8hXYWzOvXO93";
-let stopOrders=null, stopProducts=null, stopSubmissions=null, stopMerchants=null, stopPartners=null;
-let adminOrders=[], adminProducts=[], adminSubmissions=[], adminMerchants=[], adminPartners=[];
+let stopOrders=null, stopProducts=null, stopSubmissions=null, stopMerchants=null, stopPartners=null, stopContacts=null;
+let adminOrders=[], adminProducts=[], adminSubmissions=[], adminMerchants=[], adminPartners=[], adminContacts={};
 
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));}
 function money(v){return "₹"+Number(v||0).toFixed(0);}
@@ -430,7 +430,7 @@ async function resetAdminPassword(){\n const email=document.getElementById("admi
   }catch(e){msg.textContent="Login failed: "+e.message;}
 }
 async function adminLogout(){stopAll();await auth.signOut();}
-function stopAll(){[stopOrders,stopProducts,stopSubmissions,stopMerchants,stopPartners].forEach(fn=>{if(fn)fn();});stopOrders=stopProducts=stopSubmissions=stopMerchants=stopPartners=null;}
+function stopAll(){[stopOrders,stopProducts,stopSubmissions,stopMerchants,stopPartners,stopContacts].forEach(fn=>{if(fn)fn();});stopOrders=stopProducts=stopSubmissions=stopMerchants=stopPartners=stopContacts=null;}
 function showAdmin(){
   document.getElementById("adminLogin").style.display="none";
   document.getElementById("adminMain").style.display="block";
@@ -471,6 +471,9 @@ function listenAdminData(){
     adminPartners=s.docs.map(d=>({id:d.id,...d.data()}));
     renderPartners();refreshStats();
   },e=>console.error("Delivery partners:",e));
+  stopContacts=db.collection("customerContacts").onSnapshot(s=>{
+    adminContacts={};s.docs.forEach(d=>{adminContacts[d.id]=d.data();});renderOrders();
+  },e=>console.error("Private customer contacts:",e));
 }
 function renderPayoutLedger(){
  const done=adminOrders.filter(o=>(o.orderStatus||o.status)==="Delivered").sort((a,b)=>timestampMs(b.deliveredAt||b.updatedAt)-timestampMs(a.deliveredAt||a.updatedAt));
@@ -512,7 +515,7 @@ function renderOrders(){
   const status=o.orderStatus||o.status||"Order Placed";
   const items=(o.items||[]).map(i=>esc(i.name)+" × "+Number(i.qty||1)).join(", ");
   return '<div class="item"><h4>📦 Order '+esc(o.id.slice(-8))+'</h4>'+
-  '<p>Customer: '+esc(o.customerName||"")+' | Mobile: '+esc(o.mobile||"")+'</p>'+
+  '<p>Customer: '+esc(o.customerName||o.name||"")+' | Mobile: '+esc(adminContacts[o.id]?.mobile||o.mobile||"")+'</p>'+
   '<p>Address: '+esc(o.address||"")+'</p><p>Items: '+items+'</p>'+
   '<p>Total: '+money(o.total)+' | Status: <b>'+esc(status)+'</b></p>'+
   '<select onchange="updateOrderStatus(\''+esc(o.id)+'\',this.value)"><option value="">Update Status</option>'+
