@@ -294,6 +294,9 @@ footer{
 
   <h3>📦 All Customer Orders</h3>
 
+  <p class="small-text">जुन्या Orders मधील Customer Mobile/Email सुरक्षित private collection मध्ये हलवून Order मधून काढण्यासाठी खालील Admin-only migration एकदाच चालवा.</p>
+  <button class="primary full-btn" style="margin:10px 0" onclick="migrateLegacyCustomerContacts()">🔒 Protect Old Orders — Migrate Customer Contacts</button>
+  <p id="contactMigrationStatus" class="small-text"></p>
   <div id="orderList"></div>
 
  </section>
@@ -522,6 +525,36 @@ function renderOrders(){
   ["Order Placed","Accepted","Packed","Ready for Pickup","Out for Delivery","Delivered","Cancelled"].map(x=>'<option '+(x===status?'selected':'')+'>'+x+'</option>').join("")+
   '</select></div>';
  }).join("");
+}
+async function migrateLegacyCustomerContacts(){
+ if(!auth.currentUser || auth.currentUser.uid!==ADMIN_UID){alert("Admin access required.");return;}
+ const candidates=adminOrders.filter(o=>Object.prototype.hasOwnProperty.call(o,"mobile")||Object.prototype.hasOwnProperty.call(o,"customerEmail"));
+ if(!candidates.length){document.getElementById("contactMigrationStatus").textContent="सर्व Orders मध्ये जुना Mobile/Email field नाही. Migration बाकी नाही.";return;}
+ if(!confirm(candidates.length+" जुन्या Orders मधील contact details सुरक्षित collection मध्ये हलवून मूळ Order मधून काढायचे?"))return;
+ const status=document.getElementById("contactMigrationStatus");
+ let moved=0,failed=0;
+ status.textContent="Migration सुरू आहे...";
+ for(const o of candidates){
+  try{
+   const contactRef=db.collection("customerContacts").doc(o.id);
+   const existing=adminContacts[o.id];
+   if(!existing){
+    await contactRef.set({
+     orderId:o.id,
+     customerUid:String(o.customerUid||""),
+     mobile:String(o.mobile||""),
+     email:String(o.customerEmail||""),
+     createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+   }
+   const patch={};
+   if(Object.prototype.hasOwnProperty.call(o,"mobile"))patch.mobile=firebase.firestore.FieldValue.delete();
+   if(Object.prototype.hasOwnProperty.call(o,"customerEmail"))patch.customerEmail=firebase.firestore.FieldValue.delete();
+   if(Object.keys(patch).length)await db.collection("orders").doc(o.id).update(patch);
+   moved++;
+  }catch(e){failed++;console.error("Contact migration failed for order",o.id,e);}
+ }
+ status.textContent="Migration पूर्ण. सुरक्षित केले: "+moved+" | अयशस्वी: "+failed+". Admin page refresh करून पुन्हा तपासा.";
 }
 async function updateOrderStatus(id,status){
  if(!status)return;
