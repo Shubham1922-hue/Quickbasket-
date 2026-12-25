@@ -1193,6 +1193,25 @@ document.getElementById("myOrdersList").innerHTML=
 
 }
 
+function orderTimestampMs(value){
+  if(!value)return 0;
+  if(typeof value.toMillis==="function")return value.toMillis();
+  if(typeof value.seconds==="number")return value.seconds*1000;
+  return 0;
+}
+function formatElapsed(ms){
+  const total=Math.max(0,Math.floor(ms/1000));
+  const h=Math.floor(total/3600),m=Math.floor((total%3600)/60),s=total%60;
+  return (h?String(h).padStart(2,"0")+":":"")+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+function updateOrderDurationClocks(){
+  document.querySelectorAll("[data-pickup-ms]").forEach(el=>{
+    const start=Number(el.dataset.pickupMs||0),end=Number(el.dataset-deliveryMs||0);
+    if(start)el.textContent=formatElapsed((end||Date.now())-start);
+  });
+}
+setInterval(updateOrderDurationClocks,1000);
+
 const customerTrackingStops={};
 const customerTrackingMaps={};
 function cleanupCustomerTracking(){
@@ -1261,6 +1280,7 @@ return `
 <p><b>Date:</b> ${safeText(order.date||"")}</p>
 
 <p><b>Status:</b> ${safeText(status)}</p>
+${orderTimestampMs(order.pickedUpAt)?`<p><b>🛵 Pickup time:</b> ${new Date(orderTimestampMs(order.pickedUpAt)).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})}</p><p><b>⏱️ Pickup ते Delivery वेळ:</b> <strong data-pickup-ms="${orderTimestampMs(order.pickedUpAt)}" data-delivery-ms="${orderTimestampMs(order.deliveredAt)}">${formatElapsed((orderTimestampMs(order.deliveredAt)||Date.now())-orderTimestampMs(order.pickedUpAt))}</strong> ${status==="Delivered"?"":"(चालू)"}</p>`: ""}
 
 <p><b>Total:</b> ₹${money(order.total||order.subtotal)}</p>
 
