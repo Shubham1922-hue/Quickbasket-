@@ -82,7 +82,7 @@ service cloud.firestore {
               && request.resource.data.status == "Picked Up"
               && request.resource.data.orderStatus == "Picked Up"
               && request.resource.data.diff(resource.data).affectedKeys()
-                .hasOnly(["status", "orderStatus", "updatedAt"]))
+                .hasOnly(["status", "orderStatus", "updatedAt", "pickedUpAt"]))
             || (resource.data.status == "Picked Up"
               && request.resource.data.status == "Delivered"
               && request.resource.data.orderStatus == "Delivered"
