@@ -10,6 +10,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Verify Firebase service account identity
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_QUIQZO }}
+        run: |
+          node -e "const c=JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT); console.log('Firebase deploy service account:', c.client_email)"
       - name: Deploy Firestore security rules (must succeed)
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_QUIQZO }}
