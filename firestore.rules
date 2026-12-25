@@ -45,6 +45,16 @@ service cloud.firestore {
       ) || (
         isApprovedMerchant(request.auth.uid)
         && resource.data.merchantUid == request.auth.uid
+        && resource.data.status == "Order Placed"
+        && request.resource.data.status == "Accepted"
+        && request.resource.data.orderStatus == "Accepted"
+        && request.resource.data.customerUid == resource.data.customerUid
+        && request.resource.data.merchantUid == resource.data.merchantUid
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["orderStatus", "status", "acceptedAt", "updatedAt"])
+      ) || (
+        isApprovedMerchant(request.auth.uid)
+        && resource.data.merchantUid == request.auth.uid
         && resource.data.status == "Accepted"
         && request.resource.data.status == "Ready for Pickup"
         && request.resource.data.orderStatus == "Ready for Pickup"
