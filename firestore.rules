@@ -145,6 +145,17 @@ service cloud.firestore {
     }
 
 
+    // Private customer contact data: never readable by merchants or delivery partners.
+    match /customerContacts/{orderId} {
+      allow create: if isCustomer()
+        && request.resource.data.orderId == orderId
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.mobile is string
+        && getAfter(/databases/$(database)/documents/orders/$(orderId)).data.customerUid == request.auth.uid;
+      allow read: if signedIn() && (isAdmin() || resource.data.customerUid == request.auth.uid);
+      allow update, delete: if false;
+    }
+
     match /deliveryOtps/{orderId} {
       allow create: if isCustomer()
         && request.resource.data.orderId == orderId
