@@ -39,6 +39,14 @@ service cloud.firestore {
       allow update: if (
         isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["mobile", "customerEmail"])
+        && !("mobile" in request.resource.data.keys())
+        && !("customerEmail" in request.resource.data.keys())
+        && request.resource.data.customerUid == resource.data.customerUid
+        && request.resource.data.merchantUid == resource.data.merchantUid
+      ) || (
+        isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(["orderStatus", "status", "updatedAt", "deliveryEarning"])
         && request.resource.data.customerUid == resource.data.customerUid
         && request.resource.data.merchantUid == resource.data.merchantUid
@@ -147,11 +155,19 @@ service cloud.firestore {
 
     // Private customer contact data: never readable by merchants or delivery partners.
     match /customerContacts/{orderId} {
-      allow create: if isCustomer()
+      allow create: if (
+        isCustomer()
         && request.resource.data.orderId == orderId
         && request.resource.data.customerUid == request.auth.uid
         && request.resource.data.mobile is string
-        && getAfter(/databases/$(database)/documents/orders/$(orderId)).data.customerUid == request.auth.uid;
+        && getAfter(/databases/$(database)/documents/orders/$(orderId)).data.customerUid == request.auth.uid
+      ) || (
+        isAdmin()
+        && request.resource.data.orderId == orderId
+        && request.resource.data.customerUid is string
+        && request.resource.data.mobile is string
+        && get(/databases/$(database)/documents/orders/$(orderId)).data.customerUid == request.resource.data.customerUid
+      );
       allow read: if signedIn() && (isAdmin() || resource.data.customerUid == request.auth.uid);
       allow update, delete: if false;
     }
