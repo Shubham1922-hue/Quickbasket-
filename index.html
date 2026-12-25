@@ -1103,13 +1103,18 @@ try{
 
 // Keep private contact details outside the order document: delivery partners and merchants can read orders.
 await db.collection("orders").doc(orderId).set(order);
-await db.collection("customerContacts").doc(orderId).set({
-  orderId,
-  customerUid:user.uid,
-  mobile,
-  email:user.email||"",
-  createdAt:firebase.firestore.FieldValue.serverTimestamp()
-});
+try{
+  await db.collection("customerContacts").doc(orderId).set({
+    orderId,
+    customerUid:user.uid,
+    mobile,
+    email:user.email||"",
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+}catch(contactError){
+  console.error("Private contact save failed:",contactError);
+  alert("Order place झाली आहे, पण Admin साठी Customer contact save झाला नाही. Order पुन्हा करू नका; Admin ला कळवा.");
+}
 
 cart=[];
 saveCart();
