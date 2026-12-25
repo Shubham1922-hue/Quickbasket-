@@ -411,22 +411,10 @@ renderCart();
 /* CATEGORIES */
 
 function renderCategories(){
-
-document.getElementById("categories").innerHTML=
-
-categoryList.map(c=>` 
-const icons={All:"✨",Grocery:"🛒",Fruits:"🍎",Vegetables:"🥦",Bakery:"🥐",Dairy:"🥛"};
-
-
-<button class="category ${selectedCategory===c?'active':''}"
-onclick="selectCategory('${c}')">
-
-${icons[c]||"🛍️"} <span>${c}</span>
-
-</button>
-
-`).join("");
-
+  const icons={All:'✨',Grocery:'🛒',Fruits:'🍎',Vegetables:'🥦',Bakery:'🥐',Dairy:'🥛'};
+  document.getElementById('categories').innerHTML=categoryList.map(c=>
+    '<button class="category '+(selectedCategory===c?'active':'')+'" onclick="selectCategory(\''+c+'\')">'+(icons[c]||'🛍️')+' <span>'+c+'</span></button>'
+  ).join('');
 }
 
 function selectCategory(category){
