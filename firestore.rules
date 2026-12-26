@@ -23,6 +23,13 @@ service cloud.firestore {
       return signedIn() && !isMerchant(request.auth.uid) && !isAdmin();
     }
 
+    match /upiSettings/{settingId} {
+      allow read: if signedIn();
+      allow create: if isAdmin() && settingId == "primary" && request.resource.data.upiId is string && request.resource.data.payeeName is string;
+      allow update: if isAdmin() && settingId == "primary" && request.resource.data.upiId is string && request.resource.data.payeeName is string && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["upiId", "payeeName", "updatedAt", "updatedBy"]);
+      allow delete: if false;
+    }
+
     match /orders/{orderId} {
       allow create: if isCustomer()
         && request.resource.data.customerUid == request.auth.uid
@@ -47,7 +54,7 @@ service cloud.firestore {
       ) || (
         isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(["orderStatus", "status", "updatedAt", "deliveryEarning", "deliveredAt", "cancelledAt", "cancellationStatus"])
+          .hasOnly(["orderStatus", "status", "updatedAt", "deliveryEarning", "deliveredAt", "cancelledAt", "cancellationStatus", "paymentStatus", "paymentVerifiedAt", "paymentVerifiedBy"])
         && request.resource.data.customerUid == resource.data.customerUid
         && request.resource.data.merchantUid == resource.data.merchantUid
       ) || (
@@ -91,6 +98,13 @@ service cloud.firestore {
               && request.resource.data.orderStatus == "Picked Up"
               && request.resource.data.diff(resource.data).affectedKeys()
                 .hasOnly(["status", "orderStatus", "updatedAt", "pickedUpAt"]))
+            || (resource.data.status == "Picked Up"
+              && request.resource.data.paymentStatus == "Submitted"
+              && request.resource.data.paymentUtr is string
+              && request.resource.data.paymentUtr.size() >= 8
+              && request.resource.data.paymentUtr.size() <= 30
+              && !("paymentUtr" in resource.data.keys())
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["paymentUtr", "paymentStatus", "paymentSubmittedAt"]))
             || (resource.data.status == "Picked Up"
               && request.resource.data.status == "Delivered"
               && request.resource.data.orderStatus == "Delivered"
