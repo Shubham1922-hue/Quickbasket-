@@ -194,6 +194,21 @@ footer{
   grid-template-columns:repeat(4,1fr);
  }
 }
+
+/* QUIQZO unified dashboard navigation */
+.qz-menu-btn{background:#ffffff20;color:#fff;border:1px solid #ffffff55;padding:10px 14px;border-radius:12px;font-size:14px;font-weight:800}
+.qz-overlay{position:fixed;inset:0;background:#061b11a8;z-index:9998;opacity:0;visibility:hidden;transition:.25s}
+.qz-drawer{position:fixed;z-index:9999;top:0;right:0;height:100dvh;width:min(320px,86vw);background:#fff;box-shadow:-15px 0 45px #001b1026;transform:translateX(105%);transition:.28s;padding:22px 16px;overflow:auto}
+.qz-overlay.open{opacity:1;visibility:visible}.qz-drawer.open{transform:translateX(0)}
+.qz-drawer-head{display:flex;align-items:center;justify-content:space-between;padding:5px 4px 18px;border-bottom:1px solid #e8eee9;margin-bottom:12px}
+.qz-drawer-brand{font-size:22px;font-weight:900;color:#064e35;letter-spacing:.5px}.qz-drawer-brand span{color:#079653}
+.qz-close{background:#eef5ef;color:#064e35;font-size:20px;padding:7px 12px}
+.qz-nav{display:grid;gap:6px}.qz-nav a{display:flex;align-items:center;gap:12px;padding:13px 12px;border-radius:12px;text-decoration:none;color:#26372d;font-size:14px;font-weight:700}
+.qz-nav a:hover,.qz-nav a:focus{background:#eaf7ee;color:#067a43}.qz-nav a small{margin-left:auto;color:#8a978e;font-size:10px}
+.qz-drawer-foot{margin-top:22px;padding:14px;background:#eff8f0;border-radius:13px;color:#587263;font-size:12px;line-height:1.5}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+@media(max-width:650px){.qz-menu-btn{padding:9px 11px}.qz-drawer{padding-top:calc(18px + env(safe-area-inset-top))}}
+
 </style>
 </head>
 
@@ -208,9 +223,10 @@ footer{
   <p>Your Local Market, Now Online!</p>
  </div>
 
- <div class="dashboard-label">ADMIN DASHBOARD</div>
+ <button class="qz-menu-btn" style="margin-top:12px" onclick="qzMenu(true)">☰ Menu</button><div class="dashboard-label">ADMIN DASHBOARD</div>
 
 </header>
+<div class="qz-overlay" id="qzOverlay" onclick="qzMenu(false)"></div><aside class="qz-drawer" id="qzDrawer" aria-label="Dashboard navigation"><div class="qz-drawer-head"><div class="qz-drawer-brand">QUIQ<span>ZO</span><div style="font-size:10px;color:#829087;letter-spacing:1.5px;margin-top:3px">WORKSPACE MENU</div></div><button class="qz-close" onclick="qzMenu(false)" aria-label="Close menu">×</button></div><nav class="qz-nav"><a href="#aOverview" onclick="qzMenu(false)"><span>📊</span>Overview<small>›</small></a><a href="#aStats" onclick="qzMenu(false)"><span>📈</span>Business Statistics<small>›</small></a><a href="#aOrders" onclick="qzMenu(false)"><span>📦</span>Customer Orders<small>›</small></a><a href="#aProducts" onclick="qzMenu(false)"><span>🛍️</span>Products & Pricing<small>›</small></a><a href="#aMerchants" onclick="qzMenu(false)"><span>🏪</span>Merchants<small>›</small></a><a href="#aPartners" onclick="qzMenu(false)"><span>🛵</span>Delivery Partners<small>›</small></a><a href="#aCommission" onclick="qzMenu(false)"><span>💰</span>Commission<small>›</small></a><a href="#aComplaints" onclick="qzMenu(false)"><span>📝</span>Complaints<small>›</small></a><a href="#aPayouts" onclick="qzMenu(false)"><span>💳</span>Payout Ledger<small>›</small></a></nav><div class="qz-drawer-foot">One platform. Every task.<br><b>QUIQZO</b> — Your Local Market, Now Online!</div></aside><script>function qzMenu(open){document.getElementById('qzDrawer').classList.toggle('open',open);document.getElementById('qzOverlay').classList.toggle('open',open);document.body.style.overflow=open?'hidden':'';}document.addEventListener('keydown',e=>{if(e.key==='Escape')qzMenu(false)});</script>
 
 <section id="adminLogin" class="container" style="max-width:460px"><div class="card"><h3>🔐 Admin Login</h3><input id="adminEmail" type="email" placeholder="Admin Email"><input id="adminPassword" type="password" placeholder="Password"><button class="primary full-btn" onclick="adminLogin()">Login Securely</button><button type="button" class="full-btn" style="background:#e8f7ee;color:#087c45;margin-top:8px" onclick="resetAdminPassword()">Forgot Password? / Password विसरलात?</button><p id="adminLoginMessage" class="small-text"></p></div></section>
 
@@ -220,7 +236,7 @@ footer{
 
  <section class="card">
 
-  <h3>👋 Welcome, Admin!</h3>
+  <h3 id="aOverview">👋 Welcome, Admin!</h3>
 
   <p>Manage your complete QUIQZO business from here.</p>
 
@@ -234,7 +250,7 @@ footer{
 
  <section class="card">
 
-  <h3>📊 Business Overview</h3>
+  <h3 id="aStats">📊 Business Overview</h3>
 
   <div class="stats">
 
@@ -292,7 +308,7 @@ footer{
 
  <section class="card">
 
-  <h3>📦 All Customer Orders</h3>
+  <h3 id="aOrders">📦 All Customer Orders</h3>
 
   <p class="small-text">जुन्या Orders मधील Customer Mobile/Email सुरक्षित private collection मध्ये हलवून Order मधून काढण्यासाठी खालील Admin-only migration एकदाच चालवा.</p>
   <button class="primary full-btn" style="margin:10px 0" onclick="migrateLegacyCustomerContacts()">🔒 Protect Old Orders — Migrate Customer Contacts</button>
@@ -305,7 +321,7 @@ footer{
 
  <section class="card">
 
-  <h3>🛍️ Merchant Product Requests & Pricing</h3>
+  <h3 id="aProducts">🛍️ Merchant Product Requests & Pricing</h3>
   <p class="small-text">Merchant चा बेस दर फक्त Admin ला दिसतो. येथे अंतिम ग्राहक किंमत ठरवा. Base cost आणि margin स्वतंत्र private collection मध्ये राहतील.</p>
   <div id="submissionList"><p class="empty">Loading product requests...</p></div>
   <hr style="margin:16px 0;border:0;border-top:1px solid #eee">
@@ -318,7 +334,7 @@ footer{
 
  <section class="card">
 
-  <h3>🏪 Merchant Management</h3>
+  <h3 id="aMerchants">🏪 Merchant Management</h3>
 
   <div id="merchantList"></div>
 
@@ -328,7 +344,7 @@ footer{
 
  <section class="card">
 
-  <h3>🛵 Delivery Partner Management</h3>
+  <h3 id="aPartners">🛵 Delivery Partner Management</h3>
 
   <div id="partnerList"></div>
 
@@ -338,7 +354,7 @@ footer{
 
  <section class="card">
 
-  <h3>💰 Commission Management</h3>
+  <h3 id="aCommission">💰 Commission Management</h3>
 
   <label>Merchant Commission (%)</label>
 
@@ -357,7 +373,7 @@ footer{
 
  <section class="card">
 
-  <h3>📝 Complaints Management</h3>
+  <h3 id="aComplaints">📝 Complaints Management</h3>
 
   <label>Complaint Details</label>
 
@@ -376,7 +392,7 @@ footer{
 
  <section class="card">
 
-  <h3>💳 Delivery Payout Ledger</h3>
+  <h3 id="aPayouts">💳 Delivery Payout Ledger</h3>
   <p class="small-text">Delivered orders are listed below. Only the actual deliveryEarning saved on an order is counted; customer delivery fees are never treated as partner earnings.</p>
   <div class="stats-grid" style="margin:12px 0">
    <div class="stat"><span>Recorded partner payout</span><b id="recordedPayoutTotal">₹0</b></div>
