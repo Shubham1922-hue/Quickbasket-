@@ -108,13 +108,6 @@ service cloud.firestore {
               && request.resource.data.diff(resource.data).affectedKeys()
                 .hasOnly(["status", "orderStatus", "updatedAt", "pickedUpAt"]))
             || (resource.data.status == "Picked Up"
-              && request.resource.data.paymentStatus == "Submitted"
-              && request.resource.data.paymentUtr is string
-              && request.resource.data.paymentUtr.size() >= 8
-              && request.resource.data.paymentUtr.size() <= 30
-              && !("paymentUtr" in resource.data.keys())
-              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["paymentUtr", "paymentStatus", "paymentSubmittedAt"]))
-            || (resource.data.status == "Picked Up"
               && request.resource.data.status == "Delivered"
               && request.resource.data.orderStatus == "Delivered"
               && request.resource.data.deliveryOtpSubmission is string
