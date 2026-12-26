@@ -1400,6 +1400,7 @@ async function requestOrderCancellation(orderId){
   const ref=db.collection('cancellationRequests').doc(orderId);
   const old=await ref.get();if(old.exists&&old.data().status==='Pending Review'){alert('तुमची विनंती आधीच Admin कडे आहे.');return;}
   await ref.set({orderId:orderId,customerUid:auth.currentUser.uid,merchantUid:order.merchantUid||'',reason:'Customer requested cancellation',status:'Pending Review',orderStatusAtRequest:status,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  order.cancellationRequest={status:'Pending Review',reason:'Customer requested cancellation'};renderMyOrders();
   alert('Cancellation Request Admin कडे पाठवली आहे. मंजुरीनंतर Order Cancel होईल.');
  }catch(e){alert('Request पाठवता आली नाही: '+e.message);}
 }
@@ -1411,6 +1412,7 @@ async function requestProductReturn(orderId){
  const details=prompt('समस्या थोडक्यात सांगा. शक्य असल्यास फोटो/व्हिडिओ पुरावा तयार ठेवा:');if(details===null)return;
  try{const ref=db.collection('returnRequests').doc(orderId);const old=await ref.get();if(old.exists){alert('या Order साठी Return Request आधीच नोंदवली आहे. Admin तिची तपासणी करेल.');return;}
  await ref.set({orderId:orderId,customerUid:auth.currentUser.uid,merchantUid:order.merchantUid||'',reason:reason.trim(),details:details.trim(),items:order.items||[],address:order.address||'',status:'Pending Review',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+ order.returnRequest={status:'Pending Review',reason:reason.trim(),details:details.trim()};renderMyOrders();
  alert('Return / Complaint Request Admin कडे पाठवली आहे. तपासणीनंतर पुढील प्रक्रिया कळवली जाईल.');
  }catch(e){alert('Return request पाठवता आली नाही: '+e.message);}
 }
