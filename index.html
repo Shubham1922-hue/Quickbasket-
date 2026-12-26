@@ -153,6 +153,14 @@ footer{background:#fff;border-top:1px solid #edf0eb;color:#849087;margin-top:20p
  .bottom-nav button span{font-size:19px;line-height:1.1}
  .bottom-nav button.active{color:#087c45;background:#edf7ef}
 }
+
+/* QUIQZO customer side menu */
+.menu-trigger{width:42px;height:42px;padding:0!important;border-radius:12px!important;background:#edf6ee!important;color:#075b36!important;font-size:23px!important;display:inline-flex;align-items:center;justify-content:center}
+.menu-overlay{display:none;position:fixed;inset:0;background:#10231980;z-index:80;backdrop-filter:blur(2px)}
+.menu-overlay.open{display:block}.side-menu{position:absolute;right:0;top:0;height:100%;height:100dvh;width:min(340px,88vw);background:#fff;padding:20px;box-shadow:-12px 0 35px #001b0d25;overflow:auto;transform:translateX(100%);transition:transform .22s ease}.menu-overlay.open .side-menu{transform:translateX(0)}
+.menu-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:16px;border-bottom:1px solid #edf1ec;margin-bottom:12px}.menu-brand{font-size:20px;font-weight:900;color:#064b2a}.menu-user{background:#edf7ef;border-radius:13px;padding:13px;margin:12px 0 15px;color:#245238;font-size:13px}.menu-list{display:grid;gap:5px}.menu-list button{display:flex;align-items:center;gap:13px;text-align:left;background:#fff;color:#263d2e;padding:13px 11px;border-radius:11px;font-size:14px}.menu-list button:active,.menu-list button:hover{background:#f0f7f1}.menu-list .menu-icon{width:25px;font-size:19px;text-align:center}.menu-divider{height:1px;background:#edf1ec;margin:9px 0}.menu-close{background:#f0f4f0;color:#294333;font-size:20px;padding:7px 11px}
+@media(max-width:650px){.header-buttons #customerLogoutBtn{display:none!important}.header-buttons button{padding:8px 9px}.menu-trigger{width:39px;height:39px;font-size:22px!important}}
+
 </style>
 </head>
 
@@ -167,12 +175,33 @@ footer{background:#fff;border-top:1px solid #edf0eb;color:#849087;margin-top:20p
 
 <div class="header-buttons">
 <button id="customerAccountBtn" onclick="openLogin()">Login</button>
-<button id="customerLogoutBtn" onclick="logoutCustomer()" style="display:inline-block;background:#fff0f0;color:#b42318">Logout</button>
+<button id="customerLogoutBtn" onclick="logoutCustomer()" style="display:none;background:#fff0f0;color:#b42318">Logout</button>
 <button onclick="openMyOrders()">📦 My Orders</button>
 <button onclick="openCart()">🛒 Cart <span id="cartCount">0</span></button>
+<button class="menu-trigger" aria-label="Open menu" onclick="toggleCustomerMenu(true)">☰</button>
 </div>
 </div>
 </header>
+
+<div class="menu-overlay" id="customerMenuOverlay" onclick="if(event.target===this)toggleCustomerMenu(false)">
+ <aside class="side-menu" aria-label="Customer menu">
+  <div class="menu-head"><div class="menu-brand">☘ QUIQZO <div style="font-size:11px;font-weight:500;color:#7b8a80;margin-top:3px">Your Local Market</div></div><button class="menu-close" onclick="toggleCustomerMenu(false)" aria-label="Close menu">✕</button></div>
+  <div class="menu-user" id="menuUserSummary">Welcome to QUIQZO!<br><span>Login to manage your account.</span></div>
+  <div class="menu-list">
+   <button onclick="menuProfile()"><span class="menu-icon">👤</span>My Profile</button>
+   <button onclick="menuOrders()"><span class="menu-icon">📦</span>My Orders</button>
+   <button onclick="menuAddresses()"><span class="menu-icon">📍</span>My Saved Addresses</button>
+   <button onclick="menuWishlist()"><span class="menu-icon">❤️</span>Wishlist</button>
+   <button onclick="menuOffers()"><span class="menu-icon">🏷️</span>Offers & Coupons</button>
+   <div class="menu-divider"></div>
+   <button onclick="menuSupport()"><span class="menu-icon">📞</span>Help & Support</button>
+   <button onclick="menuAbout()"><span class="menu-icon">ℹ️</span>About QUIQZO</button>
+   <button onclick="menuLanguage()"><span class="menu-icon">🌐</span>Language: English</button>
+   <button id="menuAuthAction" onclick="menuLogin()"><span class="menu-icon">🔐</span>Login</button>
+  </div>
+ </aside>
+</div>
+
 
 <div class="container">
 
@@ -764,9 +793,24 @@ function updateCustomerHeader(){
     btn.innerText=loggedIn ? "👤 "+(customer.name||"Customer") : "Login";
   }
   if(logoutBtn){
-    logoutBtn.style.display="inline-block";
+    logoutBtn.style.display=loggedIn ? "inline-block" : "none";
   }
+  updateCustomerMenu();
 }
+
+
+/* CUSTOMER SIDE MENU */
+function toggleCustomerMenu(show){const el=document.getElementById("customerMenuOverlay");if(!el)return;el.classList.toggle("open",!!show);document.body.style.overflow=show?"hidden":"";updateCustomerMenu();}
+function updateCustomerMenu(){const summary=document.getElementById("menuUserSummary"),action=document.getElementById("menuAuthAction"),logged=!!(auth.currentUser&&customer);if(summary)summary.innerHTML=logged?'<b>'+safeText(customer.name||"QUIQZO Customer")+'</b><br><span>'+safeText(customer.email||customer.mobile||"Signed in")+'</span>':'Welcome to QUIQZO!<br><span>Login to manage your account.</span>';if(action)action.innerHTML='<span class="menu-icon">🔐</span>'+(logged?"Logout":"Login");}
+function menuLogin(){toggleCustomerMenu(false);if(auth.currentUser&&customer)logoutCustomer();else openLogin();}
+function menuProfile(){toggleCustomerMenu(false);if(!auth.currentUser||!customer){openLogin();return;}alert("My Profile\\nName: "+(customer.name||"—")+"\\nEmail: "+(customer.email||"—")+"\\nMobile: "+(customer.mobile||"Not added"));}
+function menuOrders(){toggleCustomerMenu(false);openMyOrders();}
+function menuAddresses(){toggleCustomerMenu(false);alert("Saved Addresses सुविधा पुढील अपडेटमध्ये जोडत आहोत. सध्या Checkout मध्ये पूर्ण पत्ता भरू शकता.");}
+function menuWishlist(){toggleCustomerMenu(false);alert("Wishlist सुविधा लवकरच उपलब्ध होईल.");}
+function menuOffers(){toggleCustomerMenu(false);document.querySelector(".offer-strip")?.scrollIntoView({behavior:"smooth",block:"center"});}
+function menuSupport(){toggleCustomerMenu(false);alert("QUIQZO Help & Support साठी कृपया Admin शी संपर्क साधा.");}
+function menuAbout(){toggleCustomerMenu(false);alert("QUIQZO — Your Local Market, Now Online!\\nShop local. Save more. Live easy.");}
+function menuLanguage(){toggleCustomerMenu(false);alert("मराठी / हिंदी / English भाषा निवडण्याची सुविधा पुढील अपडेटमध्ये जोडू.");}
 
 /* CUSTOMER / MERCHANT ROLE SEPARATION */
 async function verifyCustomerAccount(user){
