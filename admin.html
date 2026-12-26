@@ -251,7 +251,7 @@ footer{color:#819087}
  <button class="qz-menu-btn" style="margin-top:12px" onclick="qzMenu(true)">☰ Menu</button><div class="dashboard-label">ADMIN DASHBOARD</div>
 
 </header>
-<div class="qz-overlay" id="qzOverlay" onclick="qzMenu(false)"></div><aside class="qz-drawer" id="qzDrawer" aria-label="Dashboard navigation"><div class="qz-drawer-head"><div class="qz-drawer-brand">QUIQ<span>ZO</span><div style="font-size:10px;color:#829087;letter-spacing:1.5px;margin-top:3px">WORKSPACE MENU</div></div><button class="qz-close" onclick="qzMenu(false)" aria-label="Close menu">×</button></div><nav class="qz-nav"><a href="#aOverview" onclick="qzMenu(false)"><span>📊</span>Overview<small>›</small></a><a href="#aStats" onclick="qzMenu(false)"><span>📈</span>Business Statistics<small>›</small></a><a href="#aOrders" onclick="qzMenu(false)"><span>📦</span>Customer Orders<small>›</small></a><a href="#aProducts" onclick="qzMenu(false)"><span>🛍️</span>Products & Pricing<small>›</small></a><a href="#aMerchants" onclick="qzMenu(false)"><span>🏪</span>Merchants<small>›</small></a><a href="#aPartners" onclick="qzMenu(false)"><span>🛵</span>Delivery Partners<small>›</small></a><a href="#aCommission" onclick="qzMenu(false)"><span>💰</span>Commission<small>›</small></a><a href="#aComplaints" onclick="qzMenu(false)"><span>📝</span>Complaints<small>›</small></a><a href="#aCancellations" onclick="qzMenu(false)"><span>↩️</span>Cancellations<small>›</small></a><a href="#aPayouts" onclick="qzMenu(false)"><span>💳</span>Payout Ledger<small>›</small></a></nav><div class="qz-drawer-foot">One platform. Every task.<br><b>QUIQZO</b> — Your Local Market, Now Online!</div></aside><script>function qzMenu(open){document.getElementById('qzDrawer').classList.toggle('open',open);document.getElementById('qzOverlay').classList.toggle('open',open);document.body.style.overflow=open?'hidden':'';}document.addEventListener('keydown',e=>{if(e.key==='Escape')qzMenu(false)});</script>
+<div class="qz-overlay" id="qzOverlay" onclick="qzMenu(false)"></div><aside class="qz-drawer" id="qzDrawer" aria-label="Dashboard navigation"><div class="qz-drawer-head"><div class="qz-drawer-brand">QUIQ<span>ZO</span><div style="font-size:10px;color:#829087;letter-spacing:1.5px;margin-top:3px">WORKSPACE MENU</div></div><button class="qz-close" onclick="qzMenu(false)" aria-label="Close menu">×</button></div><nav class="qz-nav"><a href="#aOverview" onclick="qzMenu(false)"><span>📊</span>Overview<small>›</small></a><a href="#aStats" onclick="qzMenu(false)"><span>📈</span>Business Statistics<small>›</small></a><a href="#aOrders" onclick="qzMenu(false)"><span>📦</span>Customer Orders<small>›</small></a><a href="#aProducts" onclick="qzMenu(false)"><span>🛍️</span>Products & Pricing<small>›</small></a><a href="#aMerchants" onclick="qzMenu(false)"><span>🏪</span>Merchants<small>›</small></a><a href="#aPartners" onclick="qzMenu(false)"><span>🛵</span>Delivery Partners<small>›</small></a><a href="#aCommission" onclick="qzMenu(false)"><span>💰</span>Commission<small>›</small></a><a href="#aComplaints" onclick="qzMenu(false)"><span>📝</span>Complaints<small>›</small></a><a href="#aCancellations" onclick="qzMenu(false)"><span>↩️</span>Cancellations<small>›</small></a><a href="#aReturns" onclick="qzMenu(false)"><span>📦</span>Returns & Pickups<small>›</small></a><a href="#aPayouts" onclick="qzMenu(false)"><span>💳</span>Payout Ledger<small>›</small></a></nav><div class="qz-drawer-foot">One platform. Every task.<br><b>QUIQZO</b> — Your Local Market, Now Online!</div></aside><script>function qzMenu(open){document.getElementById('qzDrawer').classList.toggle('open',open);document.getElementById('qzOverlay').classList.toggle('open',open);document.body.style.overflow=open?'hidden':'';}document.addEventListener('keydown',e=>{if(e.key==='Escape')qzMenu(false)});</script>
 
 <section id="adminLogin" class="container" style="max-width:460px"><div class="card"><h3>🔐 Admin Login</h3><input id="adminEmail" type="email" placeholder="Admin Email"><input id="adminPassword" type="password" placeholder="Password"><button class="primary full-btn" onclick="adminLogin()">Login Securely</button><button type="button" class="full-btn" style="background:#e8f7ee;color:#087c45;margin-top:8px" onclick="resetAdminPassword()">Forgot Password? / Password विसरलात?</button><p id="adminLoginMessage" class="small-text"></p></div></section>
 
@@ -416,6 +416,8 @@ footer{color:#819087}
  <!-- CANCELLATION REQUESTS -->
  <section class="card"><h3 id="aCancellations">↩️ Cancellation Requests</h3>
  <p class="small-text">Pickup पूर्वी आलेल्या ग्राहकांच्या विनंत्या तपासा.</p><div id="cancellationRequests"><p class="empty">Loading...</p></div></section>
+ <!-- RETURN MANAGEMENT -->
+ <section class="card"><h3 id="aReturns">↩️ Return & Pickup Management</h3><p class="small-text">Customer complaints तपासा. मंजुरीनंतर partner assign करा. Return pickup partner ने confirm करायचा आहे.</p><div id="returnRequests"><p class="empty">Loading return requests...</p></div></section>
  <!-- PAYMENTS -->
 
  <section class="card">
@@ -705,7 +707,26 @@ async function reviewCancellation(id,approve){
  await ref.update({status:approve?'Approved':'Rejected',reviewedAt:firebase.firestore.FieldValue.serverTimestamp()});loadCancellationRequests();renderOrders();
  }catch(e){alert('Cancellation review failed: '+e.message);}
 }
-function refreshDashboard(){refreshStats();renderOrders();renderProducts();renderSubmissions();renderMerchants();renderPartners();loadCancellationRequests();}
+async function loadReturnRequests(){
+ const box=document.getElementById('returnRequests');if(!box)return;
+ try{const results=await Promise.all([db.collection('returnRequests').get(),db.collection('deliveryPartners').where('approvalStatus','==','approved').get()]);
+ const requests=results[0].docs.map(d=>({id:d.id,...d.data()}));const partners=results[1].docs.map(d=>({id:d.id,...d.data()}));
+ if(!requests.length){box.innerHTML='<p class="empty">No return requests yet.</p>';return;}
+ box.innerHTML=requests.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)).map(r=>{
+ const opts='<option value="">Select approved partner</option>'+partners.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name||p.id)+' — '+esc(p.mobile||'')+'</option>').join('');
+ const action=r.status==='Pending Review'?'<label>Assign delivery partner</label><select id="returnPartner-'+esc(r.id)+'">'+opts+'</select><label>Return pickup earning (₹)</label><input id="returnEarning-'+esc(r.id)+'" type="number" min="0" step="1" placeholder="Partner earning"><button class="primary" onclick="assignReturnPartner(\''+esc(r.id)+'\')">Approve & Assign Pickup</button> <button class="secondary" onclick="rejectReturn(\''+esc(r.id)+'\')">Reject</button>':(r.status==='Assigned'?'Waiting for partner to collect return.':(r.status==='Collected'?'Return collected — confirm item inspection and refund separately.':''));
+ return '<div class="item"><b>Order '+esc(r.orderId)+'</b><p><b>Status:</b> '+esc(r.status)+'</p><p><b>Reason:</b> '+esc(r.reason||'')+'</p><p><b>Details:</b> '+esc(r.details||'')+'</p><p><b>Items:</b> '+esc((r.items||[]).map(x=>x.name+' × '+(x.qty||1)).join(', '))+'</p><p><b>Return address:</b> '+esc(r.address||'')+'</p><p><b>Partner:</b> '+esc(r.assignedPartnerName||'Not assigned')+' | <b>Pickup earning:</b> '+(r.returnEarning==null?'Not set':'₹'+Number(r.returnEarning).toFixed(2))+'</p><p><b>Collected:</b> '+(r.collectedAt?'Yes':'No')+'</p>'+action+'</div>';}).join('');
+ }catch(e){box.innerHTML='<p class="empty">Could not load return requests: '+esc(e.message)+'</p>';}
+}
+async function assignReturnPartner(id){
+ const partnerId=document.getElementById('returnPartner-'+id)?.value;const earning=Number(document.getElementById('returnEarning-'+id)?.value);
+ if(!partnerId){alert('Approved delivery partner निवडा.');return;}if(!Number.isFinite(earning)||earning<0){alert('Valid return pickup earning टाका.');return;}
+ try{const p=await db.collection('deliveryPartners').doc(partnerId).get();if(!p.exists||p.data().approvalStatus!=='approved')throw new Error('Partner is not approved.');
+ await db.collection('returnRequests').doc(id).update({status:'Assigned',assignedPartnerUid:partnerId,assignedPartnerName:p.data().name||'',returnEarning:earning,assignedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});loadReturnRequests();
+ }catch(e){alert('Partner assign failed: '+e.message);}
+}
+async function rejectReturn(id){if(!confirm('ही Return Request Reject करायची?'))return;try{await db.collection('returnRequests').doc(id).update({status:'Rejected',reviewedAt:firebase.firestore.FieldValue.serverTimestamp()});loadReturnRequests();}catch(e){alert('Reject failed: '+e.message);}}
+function refreshDashboard(){refreshStats();renderOrders();renderProducts();renderSubmissions();renderMerchants();renderPartners();loadCancellationRequests();loadReturnRequests();}
 </script>
 
 </body>
