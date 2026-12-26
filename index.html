@@ -347,14 +347,16 @@ placeholder="Full Delivery Address" rows="3"></textarea>
 
 <h3 style="color:#087c45">Payment Method</h3>
 
-<label style="display:block;margin-top:12px">
+<label style="display:flex;align-items:center;gap:8px;margin-top:12px;padding:11px;background:#fff;border:1px solid #dce9df;border-radius:10px">
 <input type="radio" name="paymentMethod" value="COD" checked>
-💵 Cash on Delivery (COD)
+<span>💵 <b>Cash on Delivery (COD)</b></span>
 </label>
-
-<p class="small-text" style="margin-top:8px">
-Pay cash when your order is delivered.
-</p>
+<p class="small-text" style="margin:7px 0 12px 28px">Pay cash when your order is delivered.</p>
+<label style="display:flex;align-items:center;gap:8px;padding:11px;background:#f5f7f5;border:1px solid #e5ebe5;border-radius:10px;opacity:.72">
+<input type="radio" name="paymentMethod" value="ONLINE" disabled>
+<span>📲 <b>UPI / Online Payment</b> <small style="color:#a15c00">Coming Soon</small></span>
+</label>
+<p class="small-text" style="margin:7px 0 0 28px">Online payment will be enabled after QUIQZO payment gateway setup and verification. No online payment will be collected yet.</p>
 
 </div>
 
@@ -1099,6 +1101,12 @@ alert("Cart मध्ये एका दुकानाचेच Products अ�
 
 return;
 
+}
+
+const selectedPayment=document.querySelector('input[name="paymentMethod"]:checked')?.value||"COD";
+if(selectedPayment!=="COD"){
+  alert("Online Payment अजून सुरू झालेले नाही. कृपया Cash on Delivery निवडा.");
+  return;
 }
 
 const button=document.getElementById("placeOrderButton");
