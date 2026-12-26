@@ -105,6 +105,23 @@ async function verifyDeliveryOtp(id){
  }catch(e){alert(e.code==="permission-denied"?"OTP चुकीचा आहे किंवा delivery update परवानगी नाकारली. Customer कडून OTP पुन्हा तपासा.":"Delivery verify failed: "+e.message);}
 }
 function stopGps(id){if(trackingWatches[id]!==undefined){navigator.geolocation.clearWatch(trackingWatches[id]);delete trackingWatches[id];}delete lastGpsWrite[id];}
-function toggleGps(id){if(trackingWatches[id]!==undefined){stopGps(id);render();return;}if(!navigator.geolocation){alert("This device/browser does not support GPS.");return;}const order=assigned.find(o=>o.id===id);if(!order||order.assignedPartnerUid!==user.uid||(order.status||order.orderStatus)!=="Picked Up"){alert("GPS tracking is available after you pick up the order.");return;}if(!confirm("Allow QUIQZO to share your live location with this order's customer while delivering?"))return;const watch=navigator.geolocation.watchPosition(async pos=>{const now=Date.now();if(now-(lastGpsWrite[id]||0)<5000)return;lastGpsWrite[id]=now;try{await db.collection("deliveryLocations").doc(id).set({lat:pos.coords.latitude,lng:pos.coords.longitude,accuracy:pos.coords.accuracy,partnerUid:user.uid,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});}catch(e){console.error("GPS update failed:",e);}},err=>{alert("GPS error: "+err.message);stopGps(id);render();},{enableHighAccuracy:true,maximumAge:5000,timeout:15000});trackingWatches[id]=watch;render();}
+function toggleGps(id){
+ if(trackingWatches[id]!==undefined){stopGps(id);render();return;}
+ if(!navigator.geolocation){alert("This device/browser does not support GPS.");return;}
+ const order=assigned.find(o=>o.id===id);
+ if(!order||order.assignedPartnerUid!==user.uid||(order.status||order.orderStatus)!=="Picked Up"){alert("GPS tracking is available after you pick up the order.");return;}
+ if(!confirm("Allow QUIQZO to share your live location with this order's customer while delivering?"))return;
+ const watch=navigator.geolocation.watchPosition(async pos=>{
+  const now=Date.now();if(now-(lastGpsWrite[id]||0)<5000)return;lastGpsWrite[id]=now;
+  try{await db.collection("deliveryLocations").doc(id).set({lat:pos.coords.latitude,lng:pos.coords.longitude,accuracy:pos.coords.accuracy,partnerUid:user.uid,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});}
+  catch(e){console.error("GPS update failed:",e);alert("GPS location मिळाली, पण server वर save झाली नाही: "+e.message);}
+ },err=>{
+  console.warn("GPS watch warning:",err.code,err.message);
+  if(err.code===1){alert("Location permission denied. Chrome Settings मध्ये Location Allow करा.");stopGps(id);render();}
+  else if(err.code===2){alert("GPS location सध्या मिळत नाही. मोकळ्या जागेत थांबा; tracking पुन्हा प्रयत्न करेल.");}
+  else if(err.code===3){console.warn("GPS timeout; watch चालू ठेवून पुन्हा प्रयत्न करत आहे.");}
+ },{enableHighAccuracy:true,maximumAge:15000,timeout:60000});
+ trackingWatches[id]=watch;render();alert("GPS tracking सुरू केले. पहिली location मिळण्यासाठी 1 मिनिट लागू शकतो; हा dashboard उघडा ठेवा.");
+}
 async function logout(){try{Object.keys(trackingWatches).forEach(stopGps);if(profile&&profile.online)await db.collection("deliveryPartners").doc(user.uid).update({online:false});await auth.signOut();}catch(e){alert(e.message);}}
 </script></body></html>
