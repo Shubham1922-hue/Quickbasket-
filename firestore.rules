@@ -97,7 +97,18 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(["assignedPartnerUid", "assignedPartnerName", "status", "orderStatus", "acceptedAt", "updatedAt"])
         )
-        || (\n          isApprovedPartner(request.auth.uid)\n          && resource.data.assignedPartnerUid == request.auth.uid\n          && resource.data.status == "Picked Up"\n          && !("paymentUtr" in resource.data.keys())\n          && request.resource.data.paymentUtr is string\n          && request.resource.data.paymentUtr.size() >= 8\n          && request.resource.data.paymentUtr.size() <= 30\n          && request.resource.data.paymentStatus == "Submitted"\n          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["paymentUtr", "paymentStatus", "paymentSubmittedAt"])\n        )\n        || (
+        || (
+          isApprovedPartner(request.auth.uid)
+          && resource.data.assignedPartnerUid == request.auth.uid
+          && resource.data.status == "Picked Up"
+          && !("paymentUtr" in resource.data.keys())
+          && request.resource.data.paymentUtr is string
+          && request.resource.data.paymentUtr.size() >= 8
+          && request.resource.data.paymentUtr.size() <= 30
+          && request.resource.data.paymentStatus == "Submitted"
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["paymentUtr", "paymentStatus", "paymentSubmittedAt"])
+        )
+        || (
           isApprovedPartner(request.auth.uid)
           && resource.data.assignedPartnerUid == request.auth.uid
           && request.resource.data.assignedPartnerUid == request.auth.uid
