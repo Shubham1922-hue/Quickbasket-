@@ -49,7 +49,7 @@ footer{color:#819087}
 <main class="container">
 <section class="card" id="authCard"><h3>🔐 Partner Login / Registration</h3><input id="phoneLogin" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number"><input id="password" type="password" placeholder="Password (minimum 6 characters)"><div class="row"><button class="primary" onclick="login()">Login</button><button class="warning" onclick="signup()">Create Account</button></div><p class="muted" id="authMsg">Register with mobile number and password. Admin approval is required before going online.</p></section>
 <section id="dashboard">
-<div class="card" id="dOverview"><div class="row"><div class="stat">Account status<b id="approval">Pending</b></div><div class="stat">Completed deliveries<b id="count">0</b></div><div class="stat">Earnings<b id="earnings">₹0</b></div></div><p class="muted" id="partnerEmail"></p><button class="danger full" onclick="logout()">Logout</button></div>
+<div class="card" id="dOverview"><div class="row"><div class="stat">Account status<b id="approval">Pending</b></div><div class="stat">Completed deliveries<b id="count">0</b></div><div class="stat">All-time earnings<b id="earnings">₹0</b></div></div><div class="row" style="margin-top:12px"><div class="stat">Today<b id="earnToday">₹0</b></div><div class="stat">This week<b id="earnWeek">₹0</b></div><div class="stat">This month<b id="earnMonth">₹0</b></div></div><p class="muted">Delivered orders मधील Admin ने नोंदवलेली earning येथे दिसते. Return pickup earning वेगळ्या task मध्ये दाखवली आहे.</p><p class="muted" id="partnerEmail"></p><button class="danger full" onclick="logout()">Logout</button></div>
 <div class="card" id="dProfile"><h3>👤 Partner Profile</h3><input id="name" placeholder="Full name"><input id="mobile" type="tel" placeholder="Mobile number"><select id="vehicle"><option>Bike</option><option>Scooter</option><option>Auto Rickshaw</option></select><input id="vehicleNumber" placeholder="Vehicle number"><input id="city" placeholder="City"><button class="primary full" onclick="saveProfile()">Save Profile</button><p class="muted" id="profileMsg"></p></div>
 <div class="card" id="dAvailability"><h3>🟢 Availability</h3><button id="onlineBtn" class="warning full" onclick="toggleOnline()">GO ONLINE</button><p class="muted" id="onlineText">Offline</p></div>
 <div class="card" id="dAvailable"><h3>📦 Available Orders</h3><p class="muted">Only orders marked Ready for Pickup by QUIQZO admin appear here.</p><div id="available"></div></div>
@@ -91,7 +91,13 @@ function render(){
  $("returnTasks").querySelectorAll("[data-return-id]").forEach(b=>b.onclick=()=>completeReturnPickup(b.dataset.returnId));
  $("count").textContent=done.length;
  const recorded=done.filter(o=>o.deliveryEarning!==undefined&&o.deliveryEarning!==null&&o.deliveryEarning!=="");
- $("earnings").textContent="₹"+recorded.reduce((n,o)=>n+Number(o.deliveryEarning||0),0).toFixed(2);
+ const totalEarn=recorded.reduce((n,o)=>n+Number(o.deliveryEarning||0),0);
+ $("earnings").textContent="₹"+totalEarn.toFixed(2);
+ const now=new Date(),todayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime(),weekStart=todayStart-((now.getDay()+6)%7)*86400000,monthStart=new Date(now.getFullYear(),now.getMonth(),1).getTime();
+ const earnInRange=start=>recorded.filter(o=>deliveryTime(o)>=start&&deliveryTime(o)<=now.getTime()).reduce((n,o)=>n+Number(o.deliveryEarning||0),0);
+ $("earnToday").textContent="₹"+earnInRange(todayStart).toFixed(2);
+ $("earnWeek").textContent="₹"+earnInRange(weekStart).toFixed(2);
+ $("earnMonth").textContent="₹"+earnInRange(monthStart).toFixed(2);
  $("earnings").title=recorded.length+" of "+done.length+" completed deliveries have an earning recorded";
 }
 async function completeReturnPickup(id){
