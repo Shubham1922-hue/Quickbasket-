@@ -209,6 +209,31 @@ footer{
 html{scroll-behavior:smooth;scroll-padding-top:18px}
 @media(max-width:650px){.qz-menu-btn{padding:9px 11px}.qz-drawer{padding-top:calc(18px + env(safe-area-inset-top))}}
 
+
+/* QUIQZO premium responsive dashboard polish */
+:root{--qz-green:#087c45;--qz-deep:#064e35;--qz-bg:#f2f7f3;--qz-line:#e3ece5}
+body{background:radial-gradient(ellipse at 12% 0%,#e7f5e9 0,transparent 38%),var(--qz-bg);color:#1c2c22}
+header{position:relative;box-shadow:0 12px 30px #064e351c}
+.container{max-width:1120px;padding:20px 16px}
+.card{border:1px solid var(--qz-line);border-radius:19px;box-shadow:0 6px 22px #153c2010;transition:transform .18s ease,box-shadow .18s ease}
+.card h3{font-weight:800;letter-spacing:-.2px}
+.stat{border:1px solid #dcefe1;background:linear-gradient(145deg,#f2fbf3,#e5f6e9);border-radius:15px}
+.stat h2,.stat b{letter-spacing:-.7px}
+button{transition:transform .15s ease,filter .15s ease,box-shadow .15s ease}
+button:hover{filter:brightness(1.04);transform:translateY(-1px);box-shadow:0 5px 12px #064e3518}
+button:active{transform:translateY(0)}
+input,select,textarea{border-radius:11px!important;border-color:#d6e2d8!important;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#079653!important;box-shadow:0 0 0 3px #07965318}
+.badge{border:1px solid #d8efdf}
+.item,.order,.product{border:1px solid #e4ece5!important;border-radius:15px!important;background:#fff;box-shadow:0 3px 12px #173b2008}
+.qz-menu-btn{box-shadow:0 5px 16px #001c101c;cursor:pointer}
+.qz-drawer{padding:24px 17px}
+.qz-nav a{min-height:46px}
+.qz-nav a:focus-visible,.qz-menu-btn:focus-visible,.qz-close:focus-visible{outline:3px solid #b8f36b;outline-offset:3px}
+footer{color:#819087}
+@media(min-width:760px){.container{padding:25px 22px}.card{padding:22px;margin-bottom:18px}.stats{gap:14px}}
+@media(max-width:650px){.container{padding:14px 12px}.card{padding:15px;border-radius:16px}.stat{padding:14px 9px}.stat h2{font-size:23px}header{padding-left:14px;padding-right:14px}}
+
 </style>
 </head>
 
