@@ -47,7 +47,7 @@ service cloud.firestore {
       ) || (
         isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(["orderStatus", "status", "updatedAt", "deliveryEarning", "deliveredAt", "cancelledAt"])
+          .hasOnly(["orderStatus", "status", "updatedAt", "deliveryEarning", "deliveredAt", "cancelledAt", "cancellationStatus"])
         && request.resource.data.customerUid == resource.data.customerUid
         && request.resource.data.merchantUid == resource.data.merchantUid
       ) || (
@@ -154,6 +154,18 @@ service cloud.firestore {
 
 
     // Private customer contact data: never readable by merchants or delivery partners.
+    match /cancellationRequests/{orderId} {
+      allow create: if isCustomer()
+        && request.resource.data.orderId == orderId
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.status == "Pending Review"
+        && get(/databases/$(database)/documents/orders/$(orderId)).data.customerUid == request.auth.uid
+        && get(/databases/$(database)/documents/orders/$(orderId)).data.status in ["Order Placed", "Accepted", "Packed", "Ready for Pickup"];
+      allow read: if isAdmin() || (signedIn() && resource.data.customerUid == request.auth.uid);
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status", "reviewedAt"]);
+      allow delete: if false;
+    }
+
     match /customerContacts/{orderId} {
       allow create: if (
         isCustomer()
