@@ -324,6 +324,12 @@ placeholder="Mobile Number" maxlength="10" inputmode="numeric">
 
 <textarea id="deliveryAddress" class="form-input"
 placeholder="Full Delivery Address" rows="3"></textarea>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:5px 0">
+<button type="button" class="full-btn" style="flex:1;margin:0" onclick="useCurrentDeliveryLocation()">📍 Use Current Location</button>
+<button type="button" class="full-btn" style="flex:1;margin:0;background:#eaf4ed;color:#075b36" onclick="saveDeliveryAddress()">💾 Save Address</button></div>
+<p class="small-text" id="deliveryLocationStatus">Map वर pin निवडा किंवा Current Location वापरा.</p>
+<div id="deliveryPickerMap" style="height:210px;border-radius:12px;border:1px solid #dce8df;margin:8px 0;display:none"></div>
+<input type="hidden" id="deliveryLat"><input type="hidden" id="deliveryLng">
 
 <div id="checkoutShop" class="small-text" style="margin:8px 0"></div>
 
@@ -761,6 +767,15 @@ document.getElementById("checkoutModal").style.display="none";
 
 }
 
+let deliveryPicker=null,deliveryPin=null;
+function initDeliveryPicker(){const box=document.getElementById("deliveryPickerMap");if(!box)return;box.style.display="block";if(!window.L){document.getElementById("deliveryLocationStatus").innerText="Map unavailable. Please enter address manually.";return;}if(deliveryPicker){setTimeout(()=>deliveryPicker.invalidateSize(),150);return;}const lat=Number(document.getElementById("deliveryLat").value)||16.8270,lng=Number(document.getElementById("deliveryLng").value)||74.6300;deliveryPicker=L.map("deliveryPickerMap").setView([lat,lng],13);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(deliveryPicker);deliveryPicker.on("click",e=>setDeliveryPin(e.latlng.lat,e.latlng.lng));if(document.getElementById("deliveryLat").value)setDeliveryPin(lat,lng);}
+function setDeliveryPin(lat,lng){document.getElementById("deliveryLat").value=Number(lat).toFixed(7);document.getElementById("deliveryLng").value=Number(lng).toFixed(7);if(!deliveryPicker)return;if(deliveryPin)deliveryPin.setLatLng([lat,lng]);else deliveryPin=L.marker([lat,lng],{draggable:true}).addTo(deliveryPicker);deliveryPin.off("dragend").on("dragend",e=>{const p=e.target.getLatLng();document.getElementById("deliveryLat").value=p.lat.toFixed(7);document.getElementById("deliveryLng").value=p.lng.toFixed(7);});deliveryPicker.setView([lat,lng],16);document.getElementById("deliveryLocationStatus").innerText="✅ Delivery pin set: "+Number(lat).toFixed(5)+", "+Number(lng).toFixed(5);}
+function useCurrentDeliveryLocation(){if(!navigator.geolocation){alert("GPS is not available on this device.");return;}document.getElementById("deliveryLocationStatus").innerText="Getting GPS location...";navigator.geolocation.getCurrentPosition(pos=>{initDeliveryPicker();setDeliveryPin(pos.coords.latitude,pos.coords.longitude);},err=>{document.getElementById("deliveryLocationStatus").innerText="GPS failed: "+err.message+". Tap the map to set a pin.";initDeliveryPicker();},{enableHighAccuracy:true,timeout:15000,maximumAge:30000});}
+function saveDeliveryAddress(){const address=document.getElementById("deliveryAddress").value.trim();
+const deliveryLat=document.getElementById("deliveryLat").value,deliveryLng=document.getElementById("deliveryLng").value;if(!address){alert("Please enter the full address first.");return;}localStorage.setItem("QUIQZOSavedAddress",JSON.stringify({address,lat:document.getElementById("deliveryLat").value||"",lng:document.getElementById("deliveryLng").value||""}));document.getElementById("deliveryLocationStatus").innerText="✅ Address saved on this device.";}
+function loadDeliveryAddress(){try{const a=JSON.parse(localStorage.getItem("QUIQZOSavedAddress")||"null");if(a){document.getElementById("deliveryAddress").value=a.address||"";document.getElementById("deliveryLat").value=a.lat||"";document.getElementById("deliveryLng").value=a.lng||"";}}catch(e){}}
+
+
 /* CUSTOMER ACCOUNT / LOGOUT */
 async function logoutCustomer(){
   if(!confirm("QUIQZO मधून Logout करायचे आहे का?")) return;
@@ -1011,6 +1026,7 @@ closeCart();
 renderCart();
 
 document.getElementById("checkoutModal").style.display="block";
+loadDeliveryAddress();setTimeout(initDeliveryPicker,180);
 
 }
 
@@ -1090,6 +1106,7 @@ customerUid:user.uid,
 name,
 
 address,
+...(deliveryLat&&deliveryLng?{deliveryLat:Number(deliveryLat),deliveryLng:Number(deliveryLng)}:{}),
 
 merchantUid,
 
