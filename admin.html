@@ -420,6 +420,8 @@ footer{color:#819087}
  <section class="card"><h3 id="aReturns">↩️ Return & Pickup Management</h3><p class="small-text">Customer complaints तपासा. मंजुरीनंतर partner assign करा. Return pickup partner ने confirm करायचा आहे.</p><div id="returnRequests"><p class="empty">Loading return requests...</p></div></section>
  <!-- PAYMENTS -->
 
+ <section class="card" id="aUpiSettings"><h3>🏦 QUIQZO UPI Settings</h3><p class="small-text">Delivery Partner QR साठी UPI ID बदला.</p><label>UPI ID</label><input id="adminUpiId" value="7276665825@ptsbi"><label>Payee Name</label><input id="adminUpiName" value="QUIQZO"><button class="primary full-btn" onclick="saveUpiSettings()">Save UPI Settings</button><p id="upiSettingsMessage" class="small-text"></p><p class="small-text">QR amount prefill करतो. UTR वरून पैसे auto verify होत नाहीत. Bank app मध्ये credit तपासूनच Confirm करा.</p></section>
+
  <section class="card">
 
   <h3 id="aPayouts">💳 Delivery Payout Ledger</h3>
@@ -507,6 +509,7 @@ auth.onAuthStateChanged(user=>{
   }
 });
 function listenAdminData(){
+  loadUpiSettings();
   stopAll();
   stopOrders=db.collection("orders").onSnapshot(s=>{
     adminOrders=s.docs.map(d=>({id:d.id,...d.data()}));
@@ -567,6 +570,9 @@ function refreshStats(){
   document.getElementById("pending").textContent=adminOrders.filter(o=>(o.orderStatus||o.status||"Order Placed")==="Order Placed").length;
   document.getElementById("complaintCount").textContent="—";
 }
+async function loadUpiSettings(){try{const s=await db.collection("upiSettings").doc("primary").get();if(s.exists){document.getElementById("adminUpiId").value=s.data().upiId||"";document.getElementById("adminUpiName").value=s.data().payeeName||"QUIQZO";}}catch(e){document.getElementById("upiSettingsMessage").textContent=e.message;}}
+async function saveUpiSettings(){const upiId=document.getElementById("adminUpiId").value.trim(),payeeName=document.getElementById("adminUpiName").value.trim();if(!/^[A-Za-z0-9._-]{2,}@[A-Za-z0-9.-]{2,}$/.test(upiId)||!payeeName){alert("Valid UPI ID आणि Payee Name भरा.");return;}try{await db.collection("upiSettings").doc("primary").set({upiId,payeeName,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:auth.currentUser.uid},{merge:true});document.getElementById("upiSettingsMessage").textContent="UPI settings saved.";}catch(e){document.getElementById("upiSettingsMessage").textContent="Save failed: "+e.message;}}
+async function verifyOrderPayment(id){const o=adminOrders.find(x=>x.id===id);if(!o||o.paymentStatus!=="Submitted"||!o.paymentUtr)return;if(!confirm("Bank app मध्ये ₹"+Number(o.total||0).toFixed(2)+" आणि UTR "+o.paymentUtr+" प्रत्यक्ष credit तपासला आहे का?"))return;try{await db.collection("orders").doc(id).update({paymentStatus:"Paid",paymentVerifiedAt:firebase.firestore.FieldValue.serverTimestamp(),paymentVerifiedBy:auth.currentUser.uid,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});alert("Payment marked Paid.");}catch(e){alert("Payment verification failed: "+e.message);}}
 function renderOrders(){
  const box=document.getElementById("orderList");
  if(!adminOrders.length){box.innerHTML='<p class="empty">No Orders Available.</p>';return;}
@@ -577,6 +583,8 @@ function renderOrders(){
   '<p>Customer: '+esc(o.customerName||o.name||"")+' | Mobile: '+esc(adminContacts[o.id]?.mobile||o.mobile||"")+'</p>'+
   '<p>Address: '+esc(o.address||"")+'</p><p>Items: '+items+'</p>'+
   '<p>Total: '+money(o.total)+' | Status: <b>'+esc(status)+'</b></p>'+
+  '<p>💳 Payment: <b>'+esc(o.paymentStatus||"Pending")+'</b> | UTR: '+esc(o.paymentUtr||"Not submitted")+'</p>'+
+  (o.paymentStatus==="Submitted"?'<button class="approve" onclick="verifyOrderPayment(\''+esc(o.id)+'\')">Confirm Payment Received</button>':"")+
   '<select onchange="updateOrderStatus(\''+esc(o.id)+'\',this.value)"><option value="">Update Status</option>'+
   ["Order Placed","Accepted","Packed","Ready for Pickup","Out for Delivery","Delivered","Cancelled"].map(x=>'<option '+(x===status?'selected':'')+'>'+x+'</option>').join("")+
   '</select></div>';
