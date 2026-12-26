@@ -109,6 +109,7 @@ service cloud.firestore {
               && request.resource.data.status == "Delivered"
               && request.resource.data.orderStatus == "Delivered"
               && request.resource.data.deliveryOtpSubmission is string
+              && resource.data.paymentStatus in ["Submitted", "Paid"]
               && get(/databases/$(database)/documents/deliveryOtps/$(orderId)).data.pin == request.resource.data.deliveryOtpSubmission
               && request.resource.data.diff(resource.data).affectedKeys()
                 .hasOnly(["status", "orderStatus", "updatedAt", "deliveredAt", "deliveryOtpSubmission"]))
