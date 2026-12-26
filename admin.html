@@ -531,6 +531,8 @@ function listenAdminData(){
   stopContacts=db.collection("customerContacts").onSnapshot(s=>{
     adminContacts={};s.docs.forEach(d=>{adminContacts[d.id]=d.data();});renderOrders();
   },e=>console.error("Private customer contacts:",e));
+  loadCancellationRequests();
+  loadReturnRequests();
 }
 function renderPayoutLedger(){
  const done=adminOrders.filter(o=>(o.orderStatus||o.status)==="Delivered").sort((a,b)=>timestampMs(b.deliveredAt||b.updatedAt)-timestampMs(a.deliveredAt||a.updatedAt));
