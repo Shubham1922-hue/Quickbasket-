@@ -198,6 +198,14 @@ footer{background:#fff;border-top:1px solid #edf0eb;color:#849087;margin-top:20p
  </aside>
 </div>
 
+<div class="modal" id="savedAddressModal">
+ <div class="modal-content">
+  <div class="modal-header"><h2>📍 My Saved Address</h2><button class="close" onclick="closeSavedAddressModal()">✕</button></div>
+  <div id="savedAddressDetails"></div>
+  <button class="full-btn" id="useSavedAddressBtn" onclick="useSavedAddressAtCheckout()">Use / Edit at Checkout</button>
+  <button class="full-btn" style="background:#fff0f0;color:#b42318;margin-top:8px" id="deleteSavedAddressBtn" onclick="deleteSavedAddress()">Delete Saved Address</button>
+ </div>
+</div>
 
 <div class="container">
 
@@ -808,7 +816,18 @@ function updateCustomerMenu(){const summary=document.getElementById("menuUserSum
 function menuLogin(){toggleCustomerMenu(false);if(auth.currentUser&&customer)logoutCustomer();else openLogin();}
 function menuProfile(){toggleCustomerMenu(false);if(!auth.currentUser||!customer){openLogin();return;}alert("My Profile\\nName: "+(customer.name||"—")+"\\nEmail: "+(customer.email||"—")+"\\nMobile: "+(customer.mobile||"Not added"));}
 function menuOrders(){toggleCustomerMenu(false);openMyOrders();}
-function menuAddresses(){toggleCustomerMenu(false);alert("Saved Addresses सुविधा पुढील अपडेटमध्ये जोडत आहोत. सध्या Checkout मध्ये पूर्ण पत्ता भरू शकता.");}
+function menuAddresses(){
+ toggleCustomerMenu(false);
+ const box=document.getElementById("savedAddressDetails");let saved=null;
+ try{saved=JSON.parse(localStorage.getItem("QUIQZOSavedAddress")||"null");}catch(e){}
+ if(!saved||!saved.address){box.innerHTML='<p class="small-text">अजून कोणताही पत्ता Save केलेला नाही.</p><p style="margin-top:10px">पहिली Order करताना Checkout मध्ये Address भरा आणि <b>Save Address</b> दाबा.</p>';document.getElementById("deleteSavedAddressBtn").style.display="none";}
+ else{box.innerHTML='<div style="padding:13px;background:#f1f8f2;border-radius:10px;line-height:1.6"><b>Saved delivery address</b><p style="margin-top:7px">'+safeText(saved.address)+'</p>'+(saved.lat&&saved.lng?'<p class="small-text">📍 Map pin saved</p>':'<p class="small-text">Map pin not saved</p>')+'</div>';document.getElementById("deleteSavedAddressBtn").style.display="";}
+ document.getElementById("savedAddressModal").style.display="block";
+}
+function closeSavedAddressModal(){document.getElementById("savedAddressModal").style.display="none";}
+function useSavedAddressAtCheckout(){closeSavedAddressModal();openCart();}
+function deleteSavedAddress(){if(!confirm("Saved address delete करायचा आहे का?"))return;localStorage.removeItem("QUIQZOSavedAddress");menuAddresses();}
+
 function menuWishlist(){toggleCustomerMenu(false);alert("Wishlist सुविधा लवकरच उपलब्ध होईल.");}
 function menuOffers(){toggleCustomerMenu(false);document.querySelector(".offer-strip")?.scrollIntoView({behavior:"smooth",block:"center"});}
 function menuSupport(){toggleCustomerMenu(false);alert("QUIQZO Help & Support साठी कृपया Admin शी संपर्क साधा.");}
