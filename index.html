@@ -1251,9 +1251,13 @@ orderUnsubscribe=db.collection("orders")
 
 liveOrders=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
 await Promise.all(liveOrders.map(async order=>{
+ const tasks=[];
  if(["Accepted","Picked Up"].includes(order.status||order.orderStatus)){
-  try{const pinDoc=await db.collection("deliveryOtps").doc(order.id).get();if(pinDoc.exists&&pinDoc.data().customerUid===uid)order.deliveryPin=pinDoc.data().pin;}catch(e){console.warn("Delivery OTP load:",e);}
+  tasks.push(db.collection("deliveryOtps").doc(order.id).get().then(pinDoc=>{if(pinDoc.exists&&pinDoc.data().customerUid===uid)order.deliveryPin=pinDoc.data().pin;}).catch(e=>console.warn("Delivery OTP load:",e)));
  }
+ tasks.push(db.collection("returnRequests").doc(order.id).get().then(d=>{if(d.exists&&d.data().customerUid===uid)order.returnRequest=d.data();}).catch(e=>console.warn("Return status load:",e)));
+ tasks.push(db.collection("cancellationRequests").doc(order.id).get().then(d=>{if(d.exists&&d.data().customerUid===uid)order.cancellationRequest=d.data();}).catch(e=>console.warn("Cancellation status load:",e)));
+ await Promise.all(tasks);
 }));
 liveOrders.sort((a,b)=>
 
@@ -1374,8 +1378,10 @@ ${orderTimestampMs(order.pickedUpAt)?`<p><b>🛵 Pickup time:</b> ${new Date(ord
 <p><b>Delivery Address:</b> ${safeText(order.address||"")}</p>
 ${["Accepted","Picked Up"].includes(status)?`<p style="background:#e7f7ed;padding:10px;border-radius:8px;color:#087c45"><b>Delivery OTP:</b> <span style="font-size:22px;letter-spacing:4px">${safeText(order.deliveryPin||"")}</span><br><small>Delivery partner ला सामान मिळाल्यावर हा PIN सांगा.</small></p>`:""}
 ${showTracking?`<h4 style="color:#087c45;margin-top:12px">🛵 Live Delivery Tracking</h4><div id="tracking-map-${safeText(order.id)}" class="tracking-map">Delivery partner location loading...</div><p class="tracking-note" id="tracking-note-${safeText(order.id)}">Partner location updates will appear here when GPS is enabled.</p>`:""}
-${["Order Placed","Accepted","Packed","Ready for Pickup"].includes(status)?'<button class="full-btn" style="background:#fff3e0;color:#9a5700;margin-top:10px" onclick="requestOrderCancellation('+JSON.stringify(order.id)+')">Request Cancellation</button>':""}
-${status==="Delivered"?'<button class="full-btn" style="background:#e8f7ee;color:#087c45;margin-top:10px" onclick="requestProductReturn('+JSON.stringify(order.id)+')">Request Return / Report Issue</button>':""}
+${order.cancellationRequest?'<p style="background:#fff3e0;color:#8a5200;padding:10px;border-radius:8px;margin-top:8px"><b>Cancellation Request:</b> '+safeText(order.cancellationRequest.status||"Pending Review")+(order.cancellationRequest.adminNote?' <br><small>'+safeText(order.cancellationRequest.adminNote)+'</small>':'')+'</p>':""}
+${order.returnRequest?'<p style="background:#e8f7ee;color:#087c45;padding:10px;border-radius:8px;margin-top:8px"><b>Return / Complaint:</b> '+safeText(order.returnRequest.status||"Pending Review")+(order.returnRequest.refundAmount!==undefined?' <br><b>Refund Amount:</b> ₹'+money(order.returnRequest.refundAmount):'')+(order.returnRequest.refundNote?' <br><small>'+safeText(order.returnRequest.refundNote)+'</small>':'')+'</p>':""}
+${["Order Placed","Accepted","Packed","Ready for Pickup"].includes(status)&&!order.cancellationRequest?'<button class="full-btn" style="background:#fff3e0;color:#9a5700;margin-top:10px" onclick="requestOrderCancellation('+JSON.stringify(order.id)+')">Request Cancellation</button>':""}
+${status==="Delivered"&&!order.returnRequest?'<button class="full-btn" style="background:#e8f7ee;color:#087c45;margin-top:10px" onclick="requestProductReturn('+JSON.stringify(order.id)+')">Request Return / Report Issue</button>':""}
 
 </div>
 
