@@ -1374,6 +1374,7 @@ ${orderTimestampMs(order.pickedUpAt)?`<p><b>🛵 Pickup time:</b> ${new Date(ord
 <p><b>Delivery Address:</b> ${safeText(order.address||"")}</p>
 ${["Accepted","Picked Up"].includes(status)?`<p style="background:#e7f7ed;padding:10px;border-radius:8px;color:#087c45"><b>Delivery OTP:</b> <span style="font-size:22px;letter-spacing:4px">${safeText(order.deliveryPin||"")}</span><br><small>Delivery partner ला सामान मिळाल्यावर हा PIN सांगा.</small></p>`:""}
 ${showTracking?`<h4 style="color:#087c45;margin-top:12px">🛵 Live Delivery Tracking</h4><div id="tracking-map-${safeText(order.id)}" class="tracking-map">Delivery partner location loading...</div><p class="tracking-note" id="tracking-note-${safeText(order.id)}">Partner location updates will appear here when GPS is enabled.</p>`:""}
+${["Order Placed","Accepted","Packed","Ready for Pickup"].includes(status)?'<button class="full-btn" style="background:#fff3e0;color:#9a5700;margin-top:10px" onclick="requestOrderCancellation(\''+safeText(order.id)+\'\')">Request Cancellation</button>':""}
 
 </div>
 
@@ -1381,6 +1382,19 @@ ${showTracking?`<h4 style="color:#087c45;margin-top:12px">🛵 Live Delivery Tra
 }).join("");
 liveOrders.filter(o=>(o.status||o.orderStatus)==="Picked Up"&&o.assignedPartnerUid).forEach(watchCustomerLocation);
 
+}
+
+async function requestOrderCancellation(orderId){
+ const order=liveOrders.find(o=>o.id===orderId);if(!order)return;
+ const status=order.status||order.orderStatus||'';
+ if(!['Order Placed','Accepted','Packed','Ready for Pickup'].includes(status)){alert('Pickup झाल्यानंतर cancellation request उपलब्ध नाही.');return;}
+ if(!confirm('या Order साठी Cancellation Request पाठवायची?'))return;
+ try{
+  const ref=db.collection('cancellationRequests').doc(orderId);
+  const old=await ref.get();if(old.exists&&old.data().status==='Pending Review'){alert('तुमची विनंती आधीच Admin कडे आहे.');return;}
+  await ref.set({orderId:orderId,customerUid:auth.currentUser.uid,merchantUid:order.merchantUid||'',reason:'Customer requested cancellation',status:'Pending Review',orderStatusAtRequest:status,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  alert('Cancellation Request Admin कडे पाठवली आहे. मंजुरीनंतर Order Cancel होईल.');
+ }catch(e){alert('Request पाठवता आली नाही: '+e.message);}
 }
 
 /* OPEN MY ORDERS */
