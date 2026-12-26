@@ -166,6 +166,27 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Return requests are private to the customer, Admin and assigned partner.
+    match /returnRequests/{orderId} {
+      allow create: if isCustomer()
+        && request.resource.data.orderId == orderId
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.status == "Pending Review"
+        && get(/databases/$(database)/documents/orders/$(orderId)).data.customerUid == request.auth.uid
+        && get(/databases/$(database)/documents/orders/$(orderId)).data.status == "Delivered";
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.customerUid == request.auth.uid)
+        || (isApprovedPartner(request.auth.uid) && resource.data.assignedPartnerUid == request.auth.uid);
+      allow update: if (isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status", "assignedPartnerUid", "assignedPartnerName", "returnEarning", "assignedAt", "updatedAt", "reviewedAt"]))
+        || (isApprovedPartner(request.auth.uid)
+          && resource.data.assignedPartnerUid == request.auth.uid
+          && resource.data.status == "Assigned"
+          && request.resource.data.status == "Collected"
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status", "collectedAt", "updatedAt"]));
+      allow delete: if false;
+    }
+
     match /customerContacts/{orderId} {
       allow create: if (
         isCustomer()
