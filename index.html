@@ -174,10 +174,6 @@ footer{background:#fff;border-top:1px solid #edf0eb;color:#849087;margin-top:20p
 </div>
 
 <div class="header-buttons">
-<button id="customerAccountBtn" onclick="openLogin()">Login</button>
-<button id="customerLogoutBtn" onclick="logoutCustomer()" style="display:none;background:#fff0f0;color:#b42318">Logout</button>
-<button onclick="openMyOrders()">📦 My Orders</button>
-<button onclick="openCart()">🛒 Cart <span id="cartCount">0</span></button>
 <button class="menu-trigger" aria-label="Open menu" onclick="toggleCustomerMenu(true)">☰</button>
 </div>
 </div>
@@ -705,7 +701,8 @@ const count=cart.reduce(
 
 document.getElementById("cartTotal").innerText="₹"+money(total);
 
-document.getElementById("cartCount").innerText=count;
+const headerCount=document.getElementById("cartCount");
+if(headerCount) headerCount.innerText=count;
 const bottomCount=document.getElementById("bottomCartCount");
 if(bottomCount) bottomCount.innerText=count;
 
@@ -786,15 +783,6 @@ async function logoutCustomer(){
 /* CUSTOMER HEADER */
 
 function updateCustomerHeader(){
-  const btn=document.getElementById("customerAccountBtn");
-  const logoutBtn=document.getElementById("customerLogoutBtn");
-  const loggedIn=!!(auth.currentUser && customer);
-  if(btn){
-    btn.innerText=loggedIn ? "👤 "+(customer.name||"Customer") : "Login";
-  }
-  if(logoutBtn){
-    logoutBtn.style.display=loggedIn ? "inline-block" : "none";
-  }
   updateCustomerMenu();
 }
 
