@@ -615,7 +615,10 @@ async function migrateLegacyCustomerContacts(){
  status.textContent="Migration पूर्ण. सुरक्षित केले: "+moved+" | अयशस्वी: "+failed+(errors.length?" | तपशील: "+errors.join(" || "):"");
 }async function updateOrderStatus(id,status){
  if(!status)return;
- try{await db.collection("orders").doc(id).update({orderStatus:status,status:status,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});}
+ const patch={orderStatus:status,status:status,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+ if(status==="Delivered")patch.deliveredAt=firebase.firestore.FieldValue.serverTimestamp();
+ if(status==="Cancelled")patch.cancelledAt=firebase.firestore.FieldValue.serverTimestamp();
+ try{await db.collection("orders").doc(id).update(patch);}
  catch(e){alert("Order update failed: "+e.message);}
 }
 function renderSubmissions(){
