@@ -138,6 +138,21 @@ footer{text-align:center;padding:18px;color:#839087;font-size:12px}
 .stat{padding:13px 9px}
 .card{padding:15px}
 }
+
+/* QUIQZO unified dashboard navigation */
+.qz-menu-btn{background:#ffffff20;color:#fff;border:1px solid #ffffff55;padding:10px 14px;border-radius:12px;font-size:14px;font-weight:800}
+.qz-overlay{position:fixed;inset:0;background:#061b11a8;z-index:9998;opacity:0;visibility:hidden;transition:.25s}
+.qz-drawer{position:fixed;z-index:9999;top:0;right:0;height:100dvh;width:min(320px,86vw);background:#fff;box-shadow:-15px 0 45px #001b1026;transform:translateX(105%);transition:.28s;padding:22px 16px;overflow:auto}
+.qz-overlay.open{opacity:1;visibility:visible}.qz-drawer.open{transform:translateX(0)}
+.qz-drawer-head{display:flex;align-items:center;justify-content:space-between;padding:5px 4px 18px;border-bottom:1px solid #e8eee9;margin-bottom:12px}
+.qz-drawer-brand{font-size:22px;font-weight:900;color:#064e35;letter-spacing:.5px}.qz-drawer-brand span{color:#079653}
+.qz-close{background:#eef5ef;color:#064e35;font-size:20px;padding:7px 12px}
+.qz-nav{display:grid;gap:6px}.qz-nav a{display:flex;align-items:center;gap:12px;padding:13px 12px;border-radius:12px;text-decoration:none;color:#26372d;font-size:14px;font-weight:700}
+.qz-nav a:hover,.qz-nav a:focus{background:#eaf7ee;color:#067a43}.qz-nav a small{margin-left:auto;color:#8a978e;font-size:10px}
+.qz-drawer-foot{margin-top:22px;padding:14px;background:#eff8f0;border-radius:13px;color:#587263;font-size:12px;line-height:1.5}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+@media(max-width:650px){.qz-menu-btn{padding:9px 11px}.qz-drawer{padding-top:calc(18px + env(safe-area-inset-top))}}
+
 </style>
 </head>
 
@@ -183,23 +198,24 @@ footer{text-align:center;padding:18px;color:#839087;font-size:12px}
 <div class="header-right">
 <div class="dashboard-label">MERCHANT DASHBOARD</div>
 <p id="loggedInPhone"></p>
-<button class="logout" onclick="merchantLogout()">Logout</button>
+<button class="qz-menu-btn" onclick="qzMenu(true)" aria-label="Open menu">☰ Menu</button><button class="logout" onclick="merchantLogout()">Logout</button>
 </div>
 </div>
 </header>
+<div class="qz-overlay" id="qzOverlay" onclick="qzMenu(false)"></div><aside class="qz-drawer" id="qzDrawer" aria-label="Dashboard navigation"><div class="qz-drawer-head"><div class="qz-drawer-brand">QUIQ<span>ZO</span><div style="font-size:10px;color:#829087;letter-spacing:1.5px;margin-top:3px">WORKSPACE MENU</div></div><button class="qz-close" onclick="qzMenu(false)" aria-label="Close menu">×</button></div><nav class="qz-nav"><a href="#mOverview" onclick="qzMenu(false)"><span>📊</span>Overview<small>›</small></a><a href="#mStats" onclick="qzMenu(false)"><span>📈</span>Business Overview<small>›</small></a><a href="#mShop" onclick="qzMenu(false)"><span>🏪</span>Shop Profile<small>›</small></a><a href="#mSubmit" onclick="qzMenu(false)"><span>➕</span>Submit Product<small>›</small></a><a href="#mProducts" onclick="qzMenu(false)"><span>📦</span>My Products<small>›</small></a><a href="#mOrders" onclick="qzMenu(false)"><span>🛒</span>My Orders<small>›</small></a></nav><div class="qz-drawer-foot">One platform. Every task.<br><b>QUIQZO</b> — Your Local Market, Now Online!</div></aside><script>function qzMenu(open){document.getElementById('qzDrawer').classList.toggle('open',open);document.getElementById('qzOverlay').classList.toggle('open',open);document.body.style.overflow=open?'hidden':'';}document.addEventListener('keydown',e=>{if(e.key==='Escape')qzMenu(false)});</script>
 
 <main class="container">
 
 <section class="card welcome">
 <div>
-<h2>👋 Welcome to your shop dashboard</h2>
+<h2 id="mOverview">👋 Welcome to your shop dashboard</h2>
 <p class="small">Update your shop details, manage products and keep your stock up to date.</p>
 </div>
 <span class="badge" id="shopStatus">Shop not registered</span>
 </section>
 
 <section class="card">
-<h3>📊 Business Overview</h3>
+<h3 id="mStats">📊 Business Overview</h3>
 <div class="stats">
 <div class="stat"><p>📦 My Products</p><h2 id="totalProducts">0</h2></div>
 <div class="stat"><p>🛒 My Orders</p><h2 id="totalOrders">0</h2></div>
@@ -210,7 +226,7 @@ footer{text-align:center;padding:18px;color:#839087;font-size:12px}
 <div class="grid-two">
 
 <section class="card">
-<h3>🏪 Shop Registration</h3>
+<h3 id="mShop">🏪 Shop Registration</h3>
 
 <label>Shop Name</label>
 <input id="shopName" placeholder="Enter shop name">
@@ -229,7 +245,7 @@ footer{text-align:center;padding:18px;color:#839087;font-size:12px}
 </section>
 
 <section class="card">
-<h3>➕ Submit Product to QUIQZO</h3>
+<h3 id="mSubmit">➕ Submit Product to QUIQZO</h3>
 
 <label>Product Name</label>
 <input id="productName" placeholder="e.g. Aashirvaad Atta 5 kg">
@@ -272,13 +288,13 @@ footer{text-align:center;padding:18px;color:#839087;font-size:12px}
 </div>
 
 <section class="card">
-<h3>📦 My Products</h3>
+<h3 id="mProducts">📦 My Products</h3>
 <input id="productSearch" placeholder="Search your products..." oninput="showProducts()">
 <div id="productList"><p class="empty">Loading products...</p></div>
 </section>
 
 <section class="card">
-<h3>🛒 My Orders</h3>
+<h3 id="mOrders">🛒 My Orders</h3>
 <div id="orderList"><p class="empty">Orders will appear here.</p></div>
 <div class="status-note">Delivery partner selection and payment handling will be managed separately by QUIQZO.</div>
 </section>
