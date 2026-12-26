@@ -43,7 +43,16 @@ service cloud.firestore {
           && (resource.data.status == "Ready for Pickup"
             || resource.data.assignedPartnerUid == request.auth.uid))
       );
-      allow update: if (
+      allow update: if isCustomer()
+        && resource.data.customerUid == request.auth.uid
+        && resource.data.status == "Picked Up"
+        && !("paymentUtr" in resource.data.keys())
+        && request.resource.data.paymentUtr is string
+        && request.resource.data.paymentUtr.size() >= 8
+        && request.resource.data.paymentUtr.size() <= 30
+        && request.resource.data.paymentStatus == "Submitted"
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["paymentUtr", "paymentStatus", "paymentSubmittedAt"])
+        || (
         isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(["mobile", "customerEmail"])
