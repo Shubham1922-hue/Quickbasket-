@@ -1375,6 +1375,7 @@ ${orderTimestampMs(order.pickedUpAt)?`<p><b>🛵 Pickup time:</b> ${new Date(ord
 ${["Accepted","Picked Up"].includes(status)?`<p style="background:#e7f7ed;padding:10px;border-radius:8px;color:#087c45"><b>Delivery OTP:</b> <span style="font-size:22px;letter-spacing:4px">${safeText(order.deliveryPin||"")}</span><br><small>Delivery partner ला सामान मिळाल्यावर हा PIN सांगा.</small></p>`:""}
 ${showTracking?`<h4 style="color:#087c45;margin-top:12px">🛵 Live Delivery Tracking</h4><div id="tracking-map-${safeText(order.id)}" class="tracking-map">Delivery partner location loading...</div><p class="tracking-note" id="tracking-note-${safeText(order.id)}">Partner location updates will appear here when GPS is enabled.</p>`:""}
 ${["Order Placed","Accepted","Packed","Ready for Pickup"].includes(status)?'<button class="full-btn" style="background:#fff3e0;color:#9a5700;margin-top:10px" onclick="requestOrderCancellation(\''+safeText(order.id)+\'\')">Request Cancellation</button>':""}
+${status==="Delivered"?'<button class="full-btn" style="background:#e8f7ee;color:#087c45;margin-top:10px" onclick="requestProductReturn(\''+safeText(order.id)+\'\')">Request Return / Report Issue</button>':""}
 
 </div>
 
@@ -1395,6 +1396,17 @@ async function requestOrderCancellation(orderId){
   await ref.set({orderId:orderId,customerUid:auth.currentUser.uid,merchantUid:order.merchantUid||'',reason:'Customer requested cancellation',status:'Pending Review',orderStatusAtRequest:status,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
   alert('Cancellation Request Admin कडे पाठवली आहे. मंजुरीनंतर Order Cancel होईल.');
  }catch(e){alert('Request पाठवता आली नाही: '+e.message);}
+}
+
+async function requestProductReturn(orderId){
+ const order=liveOrders.find(o=>o.id===orderId);if(!order)return;
+ if((order.status||order.orderStatus)!=='Delivered'){alert('Return request फक्त Delivered Order साठी करता येते.');return;}
+ const reason=prompt('Return reason निवडा/लिहा: Wrong item / Damaged / Expired / Missing item / Quality issue');if(!reason||!reason.trim())return;
+ const details=prompt('समस्या थोडक्यात सांगा. शक्य असल्यास फोटो/व्हिडिओ पुरावा तयार ठेवा:');if(details===null)return;
+ try{const ref=db.collection('returnRequests').doc(orderId);const old=await ref.get();if(old.exists){alert('या Order साठी Return Request आधीच नोंदवली आहे. Admin तिची तपासणी करेल.');return;}
+ await ref.set({orderId:orderId,customerUid:auth.currentUser.uid,merchantUid:order.merchantUid||'',reason:reason.trim(),details:details.trim(),items:order.items||[],address:order.address||'',status:'Pending Review',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+ alert('Return / Complaint Request Admin कडे पाठवली आहे. तपासणीनंतर पुढील प्रक्रिया कळवली जाईल.');
+ }catch(e){alert('Return request पाठवता आली नाही: '+e.message);}
 }
 
 /* OPEN MY ORDERS */
