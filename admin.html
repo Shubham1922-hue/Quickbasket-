@@ -711,23 +711,45 @@ async function reviewCancellation(id,approve){
 }
 async function loadReturnRequests(){
  const box=document.getElementById('returnRequests');if(!box)return;
- try{const results=await Promise.all([db.collection('returnRequests').get(),db.collection('deliveryPartners').where('approvalStatus','==','approved').get()]);
- const requests=results[0].docs.map(d=>({id:d.id,...d.data()}));const partners=results[1].docs.map(d=>({id:d.id,...d.data()}));
- if(!requests.length){box.innerHTML='<p class="empty">No return requests yet.</p>';return;}
- box.innerHTML=requests.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)).map(r=>{
- const opts='<option value="">Select approved partner</option>'+partners.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name||p.id)+' — '+esc(p.mobile||'')+'</option>').join('');
- const action=r.status==='Pending Review'?'<label>Assign delivery partner</label><select id="returnPartner-'+esc(r.id)+'">'+opts+'</select><label>Return pickup earning (₹)</label><input id="returnEarning-'+esc(r.id)+'" type="number" min="0" step="1" placeholder="Partner earning"><button class="primary" onclick="assignReturnPartner(\''+esc(r.id)+'\')">Approve & Assign Pickup</button> <button class="secondary" onclick="rejectReturn(\''+esc(r.id)+'\')">Reject</button>':(r.status==='Assigned'?'Waiting for partner to collect return.':(r.status==='Collected'?'<label>Inspection / Refund Note</label><input id="returnNote-'+esc(r.id)+'" placeholder="Inspection result / refund reference"><label>Refund Amount (₹)</label><input id="refundAmount-'+esc(r.id)+'" type="number" min="0" step="0.01" value="'+Number(r.refundAmount||0)+'"><button class="primary" onclick="resolveReturn(\\''+esc(r.id)+'\\',true)">Approve Refund</button> <button class="secondary" onclick="resolveReturn(\\''+esc(r.id)+'\\',false)">Reject After Inspection</button>':(r.status==='Refund Approved'?'Refund approved — arrange payment manually.':(r.status==='Closed'?'Return case closed.':''))));
- return '<div class="item"><b>Order '+esc(r.orderId)+'</b><p><b>Status:</b> '+esc(r.status)+'</p><p><b>Reason:</b> '+esc(r.reason||'')+'</p><p><b>Details:</b> '+esc(r.details||'')+'</p><p><b>Items:</b> '+esc((r.items||[]).map(x=>x.name+' × '+(x.qty||1)).join(', '))+'</p><p><b>Return address:</b> '+esc(r.address||'')+'</p><p><b>Partner:</b> '+esc(r.assignedPartnerName||'Not assigned')+' | <b>Pickup earning:</b> '+(r.returnEarning==null?'Not set':'₹'+Number(r.returnEarning).toFixed(2))+'</p><p><b>Collected:</b> '+(r.collectedAt?'Yes':'No')+'</p>'+action+'</div>';}).join('');
+ try{
+  const results=await Promise.all([db.collection('returnRequests').get(),db.collection('deliveryPartners').where('approvalStatus','==','approved').get()]);
+  const requests=results[0].docs.map(d=>({id:d.id,...d.data()}));
+  const partners=results[1].docs.map(d=>({id:d.id,...d.data()}));
+  if(!requests.length){box.innerHTML='<p class="empty">No return requests yet.</p>';return;}
+  box.innerHTML=requests.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)).map(r=>{
+   const opts='<option value="">Select approved partner</option>'+partners.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name||p.id)+'</option>').join('');
+   let action='';
+   if(r.status==='Pending Review')action='<label>Assign delivery partner</label><select id="returnPartner-'+esc(r.id)+'">'+opts+'</select><label>Return pickup earning (₹)</label><input id="returnEarning-'+esc(r.id)+'" type="number" min="0" step="1"><button class="primary" data-return-action="assign" data-return-id="'+esc(r.id)+'">Approve & Assign Pickup</button> <button class="secondary" data-return-action="reject" data-return-id="'+esc(r.id)+'">Reject</button>';
+   else if(r.status==='Assigned')action='Waiting for partner to collect return.';
+   else if(r.status==='Collected')action='<label>Inspection / Refund Note</label><input id="returnNote-'+esc(r.id)+'" placeholder="Inspection result / refund reference"><label>Refund Amount (₹)</label><input id="refundAmount-'+esc(r.id)+'" type="number" min="0" step="0.01" value="'+Number(r.refundAmount||0)+'"><button class="primary" data-return-action="approve-refund" data-return-id="'+esc(r.id)+'">Approve Refund</button> <button class="secondary" data-return-action="close" data-return-id="'+esc(r.id)+'">Reject After Inspection</button>';
+   else if(r.status==='Refund Approved')action='Refund approved — payment must be arranged manually.';
+   return '<div class="item"><b>Order '+esc(r.orderId)+'</b><p><b>Status:</b> '+esc(r.status)+'</p><p><b>Reason:</b> '+esc(r.reason||'')+'</p><p><b>Details:</b> '+esc(r.details||'')+'</p><p><b>Items:</b> '+esc((r.items||[]).map(x=>x.name+' × '+(x.qty||1)).join(', '))+'</p><p><b>Return address:</b> '+esc(r.address||'')+'</p><p><b>Partner:</b> '+esc(r.assignedPartnerName||'Not assigned')+' | <b>Pickup earning:</b> '+(r.returnEarning==null?'Not set':'₹'+Number(r.returnEarning).toFixed(2))+'</p><p><b>Collected:</b> '+(r.collectedAt?'Yes':'No')+'</p>'+action+'</div>';
+  }).join('');
+  box.querySelectorAll('[data-return-action]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.returnId;const act=b.dataset.returnAction;if(act==='assign')assignReturnPartner(id);else if(act==='reject')rejectReturn(id);else resolveReturn(id,act==='approve-refund');}));
  }catch(e){box.innerHTML='<p class="empty">Could not load return requests: '+esc(e.message)+'</p>';}
 }
 async function assignReturnPartner(id){
- const partnerId=document.getElementById('returnPartner-'+id)?.value;const earning=Number(document.getElementById('returnEarning-'+id)?.value);
- if(!partnerId){alert('Approved delivery partner निवडा.');return;}if(!Number.isFinite(earning)||earning<0){alert('Valid return pickup earning टाका.');return;}
+ const partnerId=document.getElementById('returnPartner-'+id)?.value;
+ const earning=Number(document.getElementById('returnEarning-'+id)?.value);
+ if(!partnerId){alert('Approved delivery partner निवडा.');return;}
+ if(!Number.isFinite(earning)||earning<0){alert('Valid return pickup earning टाका.');return;}
  try{const p=await db.collection('deliveryPartners').doc(partnerId).get();if(!p.exists||p.data().approvalStatus!=='approved')throw new Error('Partner is not approved.');
  await db.collection('returnRequests').doc(id).update({status:'Assigned',assignedPartnerUid:partnerId,assignedPartnerName:p.data().name||'',returnEarning:earning,assignedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});loadReturnRequests();
  }catch(e){alert('Partner assign failed: '+e.message);}
 }
-async function resolveReturn(id,approve){\n const note=document.getElementById('returnNote-'+id)?.value||'';const amount=Number(document.getElementById('refundAmount-'+id)?.value||0);\n if(approve&&(!Number.isFinite(amount)||amount<0)){alert('Refund amount योग्य भरा.');return;}\n if(!confirm(approve?'Refund मंजूर करायचा? पैसे प्रत्यक्ष परत देण्याची प्रक्रिया वेगळी पूर्ण करा.':'तपासणीनंतर Return Reject करायचा?'))return;\n try{await db.collection('returnRequests').doc(id).update({status:approve?'Refund Approved':'Closed',refundAmount:approve?amount:0,refundNote:note,refundReviewedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});loadReturnRequests();}\n catch(e){alert('Return resolution failed: '+e.message);}\n}\nasync function rejectReturn(id){if(!confirm('ही Return Request Reject करायची?'))return;try{await db.collection('returnRequests').doc(id).update({status:'Rejected',reviewedAt:firebase.firestore.FieldValue.serverTimestamp()});loadReturnRequests();}catch(e){alert('Reject failed: '+e.message);}}
+async function rejectReturn(id){
+ if(!confirm('ही Return Request Reject करायची?'))return;
+ try{await db.collection('returnRequests').doc(id).update({status:'Rejected',reviewedAt:firebase.firestore.FieldValue.serverTimestamp()});loadReturnRequests();}
+ catch(e){alert('Reject failed: '+e.message);}
+}
+async function resolveReturn(id,approve){
+ const note=document.getElementById('returnNote-'+id)?.value||'';
+ const amount=Number(document.getElementById('refundAmount-'+id)?.value||0);
+ if(approve&&(!Number.isFinite(amount)||amount<0)){alert('Refund amount योग्य भरा.');return;}
+ if(!confirm(approve?'Refund मंजूर करायचा? पैसे प्रत्यक्ष परत देण्याची प्रक्रिया वेगळी पूर्ण करा.':'तपासणीनंतर Return Reject करायचा?'))return;
+ try{await db.collection('returnRequests').doc(id).update({status:approve?'Refund Approved':'Closed',refundAmount:approve?amount:0,refundNote:note,refundReviewedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});loadReturnRequests();}
+ catch(e){alert('Return resolution failed: '+e.message);}
+}
 function refreshDashboard(){refreshStats();renderOrders();renderProducts();renderSubmissions();renderMerchants();renderPartners();loadCancellationRequests();loadReturnRequests();}
 </script>
 
