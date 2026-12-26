@@ -417,7 +417,15 @@ let adminOrders=[], adminProducts=[], adminSubmissions=[], adminMerchants=[], ad
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));}
 function money(v){return "₹"+Number(v||0).toFixed(0);}
 
-async function resetAdminPassword(){\n const email=document.getElementById("adminEmail").value.trim();\n const msg=document.getElementById("adminLoginMessage");\n if(!email){msg.textContent="आधी Admin Email टाका.";return;}\n try{await auth.sendPasswordResetEmail(email);msg.textContent="Password reset email पाठवला. Inbox/Spam तपासा.";alert("Password reset email sent. Inbox आणि Spam folder तपासा.");}\n catch(e){msg.textContent="Reset email पाठवता आला नाही: "+e.message;}\n}\n\nasync function adminLogin(){
+async function resetAdminPassword(){
+ const email=document.getElementById("adminEmail").value.trim();
+ const msg=document.getElementById("adminLoginMessage");
+ if(!email){msg.textContent="आधी Admin Email टाका.";return;}
+ try{await auth.sendPasswordResetEmail(email);msg.textContent="Password reset email पाठवला. Inbox/Spam तपासा.";alert("Password reset email sent. Inbox आणि Spam folder तपासा.");}
+ catch(e){msg.textContent="Reset email पाठवता आला नाही: "+e.message;}
+}
+
+async function adminLogin(){
   const msg=document.getElementById("adminLoginMessage");
   msg.textContent="Please wait...";
   try{
