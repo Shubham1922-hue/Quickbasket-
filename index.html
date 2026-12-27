@@ -1266,7 +1266,7 @@ liveOrders=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
 await Promise.all(liveOrders.map(async order=>{
  const tasks=[];
  if(["Accepted","Picked Up"].includes(order.status||order.orderStatus)){
-  tasks.push(db.collection("deliveryOtps").doc(order.id).get().then(pinDoc=>{if(pinDoc.exists&&pinDoc.data().customerUid===uid)order.deliveryPin=pinDoc.data().pin;}).catch(e=>console.warn("Delivery OTP load:",e)));
+  tasks.push(db.collection("deliveryOtps").doc(order.id).get().then(async pinDoc=>{if(pinDoc.exists&&pinDoc.data().customerUid===uid){order.deliveryPin=pinDoc.data().pin;return;}if(!pinDoc.exists){const pin=String(Math.floor(1000+Math.random()*9000));await db.collection("deliveryOtps").doc(order.id).set({orderId:order.id,customerUid:uid,pin,createdAt:firebase.firestore.FieldValue.serverTimestamp()});order.deliveryPin=pin;}}).catch(e=>console.warn("Delivery OTP load/create:",e)));
  }
  tasks.push(db.collection("returnRequests").doc(order.id).get().then(d=>{if(d.exists&&d.data().customerUid===uid)order.returnRequest=d.data();}).catch(e=>console.warn("Return status load:",e)));
  tasks.push(db.collection("cancellationRequests").doc(order.id).get().then(d=>{if(d.exists&&d.data().customerUid===uid)order.cancellationRequest=d.data();}).catch(e=>console.warn("Cancellation status load:",e)));
