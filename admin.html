@@ -251,7 +251,7 @@ footer{color:#819087}
  <button class="qz-menu-btn" style="margin-top:12px" onclick="qzMenu(true)">☰ Menu</button><div class="dashboard-label">ADMIN DASHBOARD</div>
 
 </header>
-<div class="qz-overlay" id="qzOverlay" onclick="qzMenu(false)"></div><aside class="qz-drawer" id="qzDrawer" aria-label="Dashboard navigation"><div class="qz-drawer-head"><div class="qz-drawer-brand">QUIQ<span>ZO</span><div style="font-size:10px;color:#829087;letter-spacing:1.5px;margin-top:3px">WORKSPACE MENU</div></div><button class="qz-close" onclick="qzMenu(false)" aria-label="Close menu">×</button></div><nav class="qz-nav"><a href="#aOverview" onclick="qzMenu(false)"><span>📊</span>Overview<small>›</small></a><a href="#aStats" onclick="qzMenu(false)"><span>📈</span>Business Statistics<small>›</small></a><a href="#aOrders" onclick="qzMenu(false)"><span>📦</span>Customer Orders<small>›</small></a><a href="#aProducts" onclick="qzMenu(false)"><span>🛍️</span>Products & Pricing<small>›</small></a><a href="#aMerchants" onclick="qzMenu(false)"><span>🏪</span>Merchants<small>›</small></a><a href="#aPartners" onclick="qzMenu(false)"><span>🛵</span>Delivery Partners<small>›</small></a><a href="#aCommission" onclick="qzMenu(false)"><span>💰</span>Commission<small>›</small></a><a href="#aComplaints" onclick="qzMenu(false)"><span>📝</span>Complaints<small>›</small></a><a href="#aCancellations" onclick="qzMenu(false)"><span>↩️</span>Cancellations<small>›</small></a><a href="#aReturns" onclick="qzMenu(false)"><span>📦</span>Returns & Pickups<small>›</small></a><a href="#aPayouts" onclick="qzMenu(false)"><span>💳</span>Payout Ledger<small>›</small></a></nav><div class="qz-drawer-foot">One platform. Every task.<br><b>QUIQZO</b> — Your Local Market, Now Online!</div></aside><script>function qzMenu(open){document.getElementById('qzDrawer').classList.toggle('open',open);document.getElementById('qzOverlay').classList.toggle('open',open);document.body.style.overflow=open?'hidden':'';}document.addEventListener('keydown',e=>{if(e.key==='Escape')qzMenu(false)});</script>
+<div class="qz-overlay" id="qzOverlay" onclick="qzMenu(false)"></div><aside class="qz-drawer" id="qzDrawer" aria-label="Dashboard navigation"><div class="qz-drawer-head"><div class="qz-drawer-brand">QUIQ<span>ZO</span><div style="font-size:10px;color:#829087;letter-spacing:1.5px;margin-top:3px">WORKSPACE MENU</div></div><button class="qz-close" onclick="qzMenu(false)" aria-label="Close menu">×</button></div><nav class="qz-nav"><a href="#aOverview" onclick="qzMenu(false)"><span>📊</span>Overview<small>›</small></a><a href="#aStats" onclick="qzMenu(false)"><span>📈</span>Business Statistics<small>›</small></a><a href="#aOrders" onclick="qzMenu(false)"><span>📦</span>Customer Orders<small>›</small></a><a href="#aProducts" onclick="qzMenu(false)"><span>🛍️</span>Products & Pricing<small>›</small></a><a href="#aMerchants" onclick="qzMenu(false)"><span>🏪</span>Merchants<small>›</small></a><a href="#aPartners" onclick="qzMenu(false)"><span>🛵</span>Delivery Partners<small>›</small></a><a href="#aCommission" onclick="qzMenu(false)"><span>💰</span>Commission<small>›</small></a><a href="#aComplaints" onclick="qzMenu(false)"><span>📝</span>Complaints<small>›</small></a><a href="#aCancellations" onclick="qzMenu(false)"><span>↩️</span>Cancellations<small>›</small></a><a href="#aReturns" onclick="qzMenu(false)"><span>📦</span>Returns & Pickups<small>›</small></a><a href="#aPayouts" onclick="qzMenu(false)"><span>💳</span>Payout Ledger<small>›</small></a><a href="#aProfit" onclick="qzMenu(false)"><span>📉</span>Order Profit Report<small>›</small></a></nav><div class="qz-drawer-foot">One platform. Every task.<br><b>QUIQZO</b> — Your Local Market, Now Online!</div></aside><script>function qzMenu(open){document.getElementById('qzDrawer').classList.toggle('open',open);document.getElementById('qzOverlay').classList.toggle('open',open);document.body.style.overflow=open?'hidden':'';}document.addEventListener('keydown',e=>{if(e.key==='Escape')qzMenu(false)});</script>
 
 <section id="adminLogin" class="container" style="max-width:460px"><div class="card"><h3>🔐 Admin Login</h3><input id="adminEmail" type="email" placeholder="Admin Email"><input id="adminPassword" type="password" placeholder="Password"><button class="primary full-btn" onclick="adminLogin()">Login Securely</button><button type="button" class="full-btn" style="background:#e8f7ee;color:#087c45;margin-top:8px" onclick="resetAdminPassword()">Forgot Password? / Password विसरलात?</button><p id="adminLoginMessage" class="small-text"></p></div></section>
 
@@ -435,6 +435,18 @@ footer{color:#819087}
 
  </section>
 
+ <section class="card" id="aProfit">
+  <h3>📊 QUIQZO Order Profit Report</h3>
+  <p class="small-text">अंदाजे योगदान = Product margin + Customer delivery fee − Partner payout. फक्त Admin ला दिसणारे base costs वापरले जातात. इतर खर्च/रिफंड/discount नोंदले नसल्यास हा अंतिम निव्वळ नफा नाही.</p>
+  <div class="stats">
+   <div class="stat"><p>Delivered orders contribution</p><h2 id="profitDelivered">₹0</h2></div>
+   <div class="stat"><p>Delivered orders</p><h2 id="profitDeliveredCount">0</h2></div>
+   <div class="stat"><p>Cost data missing</p><h2 id="profitMissingCount">0</h2></div>
+   <div class="stat"><p>In-progress estimate</p><h2 id="profitPending">₹0</h2></div>
+  </div>
+  <div id="orderProfitList"><p class="empty">Profit report loading...</p></div>
+ </section>
+
 </main>
 
 <footer id="adminFooter" style="display:none">
@@ -459,8 +471,8 @@ if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 const ADMIN_UID = "zt45HeyVJIhTUxtn8hXYWzOvXO93";
-let stopOrders=null, stopProducts=null, stopSubmissions=null, stopMerchants=null, stopPartners=null, stopContacts=null;
-let adminOrders=[], adminProducts=[], adminSubmissions=[], adminMerchants=[], adminPartners=[], adminContacts={};
+let stopOrders=null, stopProducts=null, stopSubmissions=null, stopMerchants=null, stopPartners=null, stopContacts=null, stopProductCosts=null;
+let adminOrders=[], adminProducts=[], adminSubmissions=[], adminMerchants=[], adminPartners=[], adminContacts={}, adminProductCosts={};
 
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));}
 function money(v){return "₹"+Number(v||0).toFixed(0);}
@@ -489,7 +501,7 @@ async function adminLogin(){
   }catch(e){msg.textContent="Login failed: "+e.message;}
 }
 async function adminLogout(){stopAll();await auth.signOut();}
-function stopAll(){[stopOrders,stopProducts,stopSubmissions,stopMerchants,stopPartners,stopContacts].forEach(fn=>{if(fn)fn();});stopOrders=stopProducts=stopSubmissions=stopMerchants=stopPartners=stopContacts=null;}
+function stopAll(){[stopOrders,stopProducts,stopSubmissions,stopMerchants,stopPartners,stopContacts,stopProductCosts].forEach(fn=>{if(fn)fn();});stopOrders=stopProducts=stopSubmissions=stopMerchants=stopPartners=stopContacts=stopProductCosts=null;}
 function showAdmin(){
   document.getElementById("adminLogin").style.display="none";
   document.getElementById("adminMain").style.display="block";
@@ -560,6 +572,42 @@ async function saveDeliveryEarning(id){
  const total=base+distance+waiting;
  try{await db.collection("orders").doc(id).update({deliveryBaseEarning:base,distanceBonus:distance,waitingBonus:waiting,deliveryEarning:total,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});alert("Partner payout saved: ₹"+total.toFixed(2));}
  catch(e){alert("Earning save failed: "+e.message);}
+}
+function renderOrderProfit(){
+ const rows=adminOrders.map(o=>{
+  const items=Array.isArray(o.items)?o.items:[];
+  let productMargin=0,known=true,merchantCost=0;
+  for(const item of items){
+   const cost=adminProductCosts[item.productId];
+   const qty=Math.max(0,Number(item.qty||1));
+   if(!cost||!Number.isFinite(Number(cost.basePrice))){known=false;continue;}
+   const base=Number(cost.basePrice),selling=Number(item.price||0);
+   merchantCost+=base*qty;
+   productMargin+=(selling-base)*qty;
+  }
+  const fee=Number(o.deliveryFee||0);
+  const partner=Number(o.deliveryEarning||0);
+  const contribution=productMargin+fee-partner;
+  const status=o.orderStatus||o.status||"Order Placed";
+  return {o,status,known,productMargin,merchantCost,fee,partner,contribution};
+ }).filter(x=>x.status!=="Cancelled");
+ const delivered=rows.filter(x=>x.status==="Delivered");
+ const complete=delivered.filter(x=>x.known);
+ const missing=delivered.filter(x=>!x.known);
+ const pending=rows.filter(x=>x.status!=="Delivered"&&x.known);
+ const total=complete.reduce((n,x)=>n+x.contribution,0);
+ const pendingTotal=pending.reduce((n,x)=>n+x.contribution,0);
+ const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+ set("profitDelivered",money(total));set("profitDeliveredCount",String(delivered.length));
+ set("profitMissingCount",String(missing.length));set("profitPending",money(pendingTotal));
+ const box=document.getElementById("orderProfitList");if(!box)return;
+ box.innerHTML=rows.length?rows.sort((a,b)=>timestampMs(b.o.createdAt)-timestampMs(a.o.createdAt)).map(x=>{
+  const id=esc(x.o.id),label=esc(x.o.id.slice(-8));
+  const details=x.known
+   ? '<p>Product margin: '+money(x.productMargin)+' | Delivery fee: '+money(x.fee)+'</p><p>Partner payout: '+money(x.partner)+' | <b>Contribution: '+money(x.contribution)+'</b></p><p class="small-text">Merchant base cost: '+money(x.merchantCost)+(x.status==="Delivered"&&!x.o.deliveryEarning?' | ⚠ Partner payout not entered':'')+'</p>'
+   : '<p style="color:#a15c00">⚠ Product base cost missing — contribution not calculated.</p>';
+  return '<div class="item"><h4>Order '+label+' · '+esc(x.status)+'</h4>'+details+(x.known&&x.status!=="Delivered"?'<p class="small-text">Estimated only; order is not delivered.</p>':"")+'</div>';
+ }).join(""):'<p class="empty">Orders will appear here.</p>';
 }
 function refreshStats(){
   renderPayoutLedger();
