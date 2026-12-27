@@ -80,7 +80,7 @@ function render(){
  const can=profile&&profile.approvalStatus==="approved"&&profile.online===true;
  $("available").innerHTML=can?available.filter(o=>!o.assignedPartnerUid).map(o=>orderCard(o,"available")).join("")||'<p class="muted">No orders ready for pickup.</p>':'<p class="muted">Admin approval and Online status are required to receive orders.</p>';
  const active=assigned.filter(o=>["Accepted","Picked Up"].includes(o.status||o.orderStatus));
- $("active").innerHTML=active.map(o=>orderCard(o,"active")+(o.status==="Picked Up"||o.orderStatus==="Picked Up"?paymentPanel(o):"")).join("")||'<p class="muted">No active deliveries.</p>';
+ $("active").innerHTML=active.map(o=>{const picked=(o.status||o.orderStatus)==="Picked Up";const pay=picked?(o.paymentMethod==="COD"?'<div class="order" style="background:#fff8e8"><b>💵 Cash on Delivery</b><p class="muted">ग्राहकाकडून ऑर्डरची रक्कम रोख घ्या. UPI QR / UTR आवश्यक नाही.</p></div>':paymentPanel(o)):"";return orderCard(o,"active")+pay;}).join("")||'<p class="muted">No active deliveries.</p>';
  active.filter(o=>(o.status||o.orderStatus)==="Picked Up").forEach(o=>{const el=$("qzqr-"+o.id);if(el&&window.QRCode){const uri="upi://pay?pa="+encodeURIComponent(upiSettings.upiId)+"&pn="+encodeURIComponent(upiSettings.payeeName||"QUIQZO")+"&am="+Number(o.total||0).toFixed(2)+"&cu=INR&tn="+encodeURIComponent("QUIQZO Order "+o.id.slice(-8));new QRCode(el,{text:uri,width:180,height:180});}});
  const done=assigned.filter(o=>(o.status||o.orderStatus)==="Delivered").sort((a,b)=>deliveryTime(b)-deliveryTime(a));
  $("history").innerHTML=done.map(o=>{
