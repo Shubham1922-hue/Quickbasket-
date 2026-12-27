@@ -546,6 +546,9 @@ function listenAdminData(){
   stopContacts=db.collection("customerContacts").onSnapshot(s=>{
     adminContacts={};s.docs.forEach(d=>{adminContacts[d.id]=d.data();});renderOrders();
   },e=>console.error("Private customer contacts:",e));
+  stopProductCosts=db.collection("productCosts").onSnapshot(s=>{
+    adminProductCosts={};s.docs.forEach(d=>{adminProductCosts[d.id]=d.data();});renderOrderProfit();
+  },e=>{console.error("Private product costs:",e);const b=document.getElementById("orderProfitList");if(b)b.innerHTML="<p class=empty>Product cost data could not be loaded.</p>";});
   loadCancellationRequests();
   loadReturnRequests();
 }
