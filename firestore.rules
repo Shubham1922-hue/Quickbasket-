@@ -63,7 +63,7 @@ service cloud.firestore {
       ) || (
         isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(["orderStatus", "status", "updatedAt", "deliveryEarning", "deliveredAt", "cancelledAt", "cancellationStatus", "paymentStatus", "paymentVerifiedAt", "paymentVerifiedBy"])
+          .hasOnly(["orderStatus", "status", "updatedAt", "deliveryEarning", "deliveryBaseEarning", "distanceBonus", "waitingBonus", "deliveredAt", "cancelledAt", "cancellationStatus", "paymentStatus", "paymentVerifiedAt", "paymentVerifiedBy"])
         && request.resource.data.customerUid == resource.data.customerUid
         && request.resource.data.merchantUid == resource.data.merchantUid
       ) || (
