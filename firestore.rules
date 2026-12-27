@@ -230,15 +230,7 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/orders/$(orderId)).data.customerUid == request.resource.data.customerUid
       );
       allow read: if signedIn() && (isAdmin() || resource.data.customerUid == request.auth.uid);
-      allow update: if isCustomer()
-        && resource.data.customerUid != request.auth.uid
-        && request.resource.data.orderId == orderId
-        && request.resource.data.customerUid == request.auth.uid
-        && request.resource.data.pin is string
-        && request.resource.data.pin.matches("^[0-9]{4}$")
-        && get(/databases/$(database)/documents/orders/$(orderId)).data.customerUid == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["orderId", "customerUid", "pin", "createdAt"]);
-      allow delete: if false;
+      allow update, delete: if false;
     }
 
     match /deliveryOtps/{orderId} {
@@ -249,7 +241,17 @@ service cloud.firestore {
         && request.resource.data.pin.matches("^[0-9]{4}$")
         && get(/databases/$(database)/documents/orders/$(orderId)).data.customerUid == request.auth.uid;
       allow read: if signedIn() && (isAdmin() || resource.data.customerUid == request.auth.uid);
-      allow update, delete: if false;
+      allow update: if isCustomer()
+        && (resource.data.customerUid != request.auth.uid
+          || !(resource.data.pin is string)
+          || !resource.data.pin.matches("^[0-9]{4}$"))
+        && request.resource.data.orderId == orderId
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.pin is string
+        && request.resource.data.pin.matches("^[0-9]{4}$")
+        && get(/databases/$(database)/documents/orders/$(orderId)).data.customerUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["orderId", "customerUid", "pin", "createdAt"]);
+      allow delete: if false;
     }
 
     match /deliveryLocations/{orderId} {
