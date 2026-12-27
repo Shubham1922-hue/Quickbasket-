@@ -240,7 +240,14 @@ service cloud.firestore {
         && request.resource.data.pin is string
         && request.resource.data.pin.matches("^[0-9]{4}$")
         && get(/databases/$(database)/documents/orders/$(orderId)).data.customerUid == request.auth.uid;
-      allow read: if signedIn() && (isAdmin() || resource.data.customerUid == request.auth.uid);
+      // Permit the order owner to check for a missing OTP document so the customer app can create/repair it.
+      allow read: if signedIn() && (
+        isAdmin()
+        || get(/databases/$(database)/documents/orders/$(orderId)).data.customerUid == request.auth.uid
+        || (isApprovedPartner(request.auth.uid)
+          && get(/databases/$(database)/documents/orders/$(orderId)).data.assignedPartnerUid == request.auth.uid
+          && get(/databases/$(database)/documents/orders/$(orderId)).data.status == "Picked Up")
+      );
       allow update: if isCustomer()
         && (resource.data.customerUid != request.auth.uid
           || !(resource.data.pin is string)
