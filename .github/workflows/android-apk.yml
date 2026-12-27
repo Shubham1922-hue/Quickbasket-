@@ -1,4 +1,4 @@
-name: Build QUIQZO Android APK
+name: Build QUIQZO Android Apps
 
 on:
   workflow_dispatch:
@@ -10,7 +10,29 @@ on:
 
 jobs:
   build-apk:
+    name: Build ${{ matrix.role.name }} APK
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        role:
+          - id: customer
+            name: QUIQZO Customer
+            app_id: com.quiqzo.customer
+            start_url: https://quickbasket-cb79e.web.app/
+          - id: admin
+            name: QUIQZO Admin
+            app_id: com.quiqzo.admin
+            start_url: https://quickbasket-cb79e.web.app/admin.html
+          - id: merchant
+            name: QUIQZO Merchant
+            app_id: com.quiqzo.merchant
+            start_url: https://quickbasket-cb79e.web.app/merchant-new.html
+          - id: delivery
+            name: QUIQZO Delivery Partner
+            app_id: com.quiqzo.delivery
+            start_url: https://quickbasket-cb79e.web.app/delivery.html
+
     steps:
       - name: Checkout QUIQZO
         uses: actions/checkout@v4
@@ -25,20 +47,27 @@ jobs:
           java-version: 21
       - name: Install Capacitor
         run: npm install
-      - name: Generate Android project
+      - name: Generate role-specific Capacitor configuration
+        env:
+          APP_ID: ${{ matrix.role.app_id }}
+          APP_NAME: ${{ matrix.role.name }}
+          START_URL: ${{ matrix.role.start_url }}
         run: |
           mkdir -p www
-          echo '<!doctype html><html><head><meta charset="utf-8"></head><body>QUIQZO app connects to its secure online service.</body></html>' > www/index.html
+          printf '%s\n' '<!doctype html><html><head><meta charset="utf-8"></head><body>Opening QUIQZO securely...</body></html>' > www/index.html
+          node -e 'const fs=require("fs"); fs.writeFileSync("capacitor.config.json", JSON.stringify({appId:process.env.APP_ID,appName:process.env.APP_NAME,webDir:"www",server:{url:process.env.START_URL,cleartext:false,androidScheme:"https"},plugins:{SplashScreen:{launchShowDuration:1500}}},null,2));'
+      - name: Generate Android project
+        run: |
           npx cap add android
           npx cap sync android
-      - name: Build APK
+      - name: Build debug APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-      - name: Upload APK
+      - name: Upload ${{ matrix.role.name }} APK
         uses: actions/upload-artifact@v4
         with:
-          name: QUIQZO-Android-APK
+          name: QUIQZO-${{ matrix.role.id }}-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
