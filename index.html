@@ -1330,7 +1330,7 @@ customerTrackingMaps[id]=map;
 map.setView([p.lat,p.lng],16);
 map._partnerMarker.setLatLng([p.lat,p.lng]);
 }
-if(note){const gpsTime=p.updatedAt?.toDate?p.updatedAt.toDate():new Date();const age=Math.max(0,Date.now()-gpsTime.getTime());const freshness=age<30000?"🟢 Live":age<120000?"🟡 Recent":"🔴 Location may be old";note.innerHTML=freshness+" • Updated "+gpsTime.toLocaleTimeString("en-IN")+" • Accuracy ±"+Math.round(Number(p.accuracy||0))+" m<br><a target="_blank" rel="noopener" href="https://www.google.com/maps?q="+encodeURIComponent(p.lat+","+p.lng)+"">📍 Open partner location in Google Maps</a>";}
+if(note){const gpsTime=p.updatedAt?.toDate?p.updatedAt.toDate():new Date();const age=Math.max(0,Date.now()-gpsTime.getTime());const freshness=age<30000?"🟢 Live":age<120000?"🟡 Recent":"🔴 Location may be old";note.innerHTML=freshness+" • Updated "+gpsTime.toLocaleTimeString("en-IN")+" • Accuracy ±"+Math.round(Number(p.accuracy||0))+" m<br><a target='_blank' rel='noopener' href='https://www.google.com/maps?q="+encodeURIComponent(p.lat+","+p.lng)+"'>📍 Open partner location in Google Maps</a>";}
 },error=>{const note=document.getElementById(noteId);if(note)note.textContent="Location unavailable: "+error.message;});
 }
 
