@@ -168,6 +168,19 @@ body{padding-bottom:85px}
 </head>
 
 <body>
+<style>
+#quiqzoDiag{display:none;position:fixed;inset:0;z-index:999999;background:#fff;color:#183b28;padding:24px;font:15px/1.5 Arial,sans-serif;overflow:auto}
+#quiqzoDiag .box{max-width:520px;margin:12vh auto;background:#f4faf5;border:1px solid #cfe5d4;border-radius:16px;padding:22px;box-shadow:0 8px 30px #0002}
+#quiqzoDiag h2{color:#a12626;margin-bottom:10px}#quiqzoDiag pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;padding:12px;border-radius:8px;font-size:12px;margin:12px 0}#quiqzoDiag button{background:#087c45;color:white;padding:12px 18px;margin:6px 6px 0 0}
+</style>
+<div id="quiqzoDiag" role="alert"><div class="box"><h2>QUIQZO सुरू होण्यात अडचण आली</h2><p>तांत्रिक त्रुटी आढळली. ही माहिती दुरुस्तीसाठी उपयोगी पडेल.</p><pre id="quiqzoDiagText"></pre><button onclick="location.reload()">पुन्हा प्रयत्न करा</button><button onclick="try{navigator.clipboard.writeText(document.getElementById('quiqzoDiagText').innerText);alert('माहिती कॉपी झाली')}catch(e){alert('Copy उपलब्ध नाही')}">Error Copy</button></div></div>
+<script>
+(function(){let shown=false;function report(m){if(shown)return;shown=true;const p=document.getElementById('quiqzoDiag'),o=document.getElementById('quiqzoDiagText');if(p&&o){o.textContent=String(m||'Unknown error');p.style.display='block';}}
+window.addEventListener('error',function(e){if(e.target&&e.target!==window){const src=e.target.src||e.target.href||'';if(src.includes('firebasejs')||src.includes('gstatic.com/firebase'))report('Firebase SDK load failed: '+src);return;}report((e.message||'JavaScript error')+'\nFile: '+(e.filename||'')+'\nLine: '+(e.lineno||'')+':'+(e.colno||''));},true);
+window.addEventListener('unhandledrejection',function(e){const r=e.reason;report('Unhandled Promise Error: '+(r&&r.stack||r&&r.message||r||'Unknown'));});
+window.addEventListener('load',function(){setTimeout(function(){if(!window.firebase||!firebase.apps||!firebase.apps.length)report('Firebase SDK initialize झाले नाही. Internet connection किंवा SDK loading तपासा.');},2500);});
+})();
+</script>
 
 <header>
 <div class="header-top">
