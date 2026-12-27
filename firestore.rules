@@ -239,7 +239,7 @@ service cloud.firestore {
         && request.resource.data.customerUid == request.auth.uid
         && request.resource.data.pin is string
         && request.resource.data.pin.matches("^[0-9]{4}$")
-        && getAfter(/databases/$(database)/documents/orders/$(orderId)).data.customerUid == request.auth.uid;
+        && get(/databases/$(database)/documents/orders/$(orderId)).data.customerUid == request.auth.uid;
       allow read: if signedIn() && (isAdmin() || resource.data.customerUid == request.auth.uid);
       allow update, delete: if false;
     }
