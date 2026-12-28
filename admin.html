@@ -444,7 +444,7 @@ footer{color:#819087}
    <div class="stat"><p>Cost data missing</p><h2 id="profitMissingCount">0</h2></div>
    <div class="stat"><p>In-progress estimate</p><h2 id="profitPending">₹0</h2></div>
   </div>
-  <div id="orderProfitList"><p class="empty">Profit report loading...</p></div>
+  <div class="stats" style="margin-top:14px"><div class="stat"><p>Today</p><h2 id="profitToday">₹0</h2><p id="profitTodayCount">0 delivered</p></div><div class="stat"><p>This Week</p><h2 id="profitWeek">₹0</h2><p id="profitWeekCount">0 delivered</p></div><div class="stat"><p>This Month</p><h2 id="profitMonth">₹0</h2><p id="profitMonthCount">0 delivered</p></div></div><p class="small-text" style="margin:10px 0">Daily/weekly/monthly totals include only Delivered orders with known product base costs. They show estimated contribution, not final net profit.</p><div id="orderProfitList"><p class="empty">Profit report loading...</p></div>
  </section>
 
 </main>
@@ -600,9 +600,13 @@ function renderOrderProfit(){
  const pending=rows.filter(x=>x.status!=="Delivered"&&x.known);
  const total=complete.reduce((n,x)=>n+x.contribution,0);
  const pendingTotal=pending.reduce((n,x)=>n+x.contribution,0);
+ const now=new Date(); const dayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime(); const weekStart=dayStart-((now.getDay()+6)%7)*86400000; const monthStart=new Date(now.getFullYear(),now.getMonth(),1).getTime();
+ const period=(start)=>{const a=complete.filter(x=>{const t=timestampMs(x.o.deliveredAt||x.o.createdAt);return t>=start&&t<=now.getTime();});return {sum:a.reduce((n,x)=>n+x.contribution,0),count:a.length};};
+ const today=period(dayStart),week=period(weekStart),month=period(monthStart);
  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
  set("profitDelivered",money(total));set("profitDeliveredCount",String(delivered.length));
  set("profitMissingCount",String(missing.length));set("profitPending",money(pendingTotal));
+ set("profitToday",money(today.sum));set("profitTodayCount",today.count+" delivered");set("profitWeek",money(week.sum));set("profitWeekCount",week.count+" delivered");set("profitMonth",money(month.sum));set("profitMonthCount",month.count+" delivered");
  const box=document.getElementById("orderProfitList");if(!box)return;
  box.innerHTML=rows.length?rows.sort((a,b)=>timestampMs(b.o.createdAt)-timestampMs(a.o.createdAt)).map(x=>{
   const id=esc(x.o.id),label=esc(x.o.id.slice(-8));
