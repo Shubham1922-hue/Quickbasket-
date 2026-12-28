@@ -764,7 +764,7 @@ function listenToOrders() {
   unsubscribeOrders = db.collection("orders")
     .where("merchantUid", "==", currentMerchantUid)
     .onSnapshot(snapshot => {
-
+      if(window.QZOrderSound)QZOrderSound.check(snapshot,"merchant-orders");
       ordersCache = [];
 
       snapshot.forEach(doc => {
@@ -921,5 +921,6 @@ document.getElementById("merchantLogin")
 
 </script>
 
+<script src="qz-order-sound.js"></script>
 </body>
 </html>
