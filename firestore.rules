@@ -310,5 +310,30 @@ service cloud.firestore {
       );
       allow delete: if false;
     }
+
+    match /verificationSubmissions/{submissionId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.role in ["merchant", "partner"]
+        && submissionId == request.resource.data.role + "_" + request.auth.uid
+        && request.resource.data.status == "pending"
+        && request.resource.data.docs is map;
+      allow update: if (
+        signedIn()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.status == "pending"
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["docs", "status", "submittedAt", "updatedAt"])
+      ) || (
+        isAdmin()
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status", "reviewNote", "reviewedAt", "reviewedBy"])
+        && request.resource.data.status in ["pending", "approved", "rejected"]
+      );
+      allow delete: if isAdmin();
+    }
   }
 }
