@@ -543,6 +543,7 @@ function listenAdminData(){
   loadUpiSettings();
   stopAll();
   stopOrders=db.collection("orders").onSnapshot(s=>{
+    if(window.QZOrderSound)QZOrderSound.check(s,"admin-orders");
     adminOrders=s.docs.map(d=>({id:d.id,...d.data()}));
     renderOrders();refreshStats();
   },e=>console.error("Orders:",e));
@@ -837,5 +838,6 @@ async function resolveReturn(id,approve){
 function refreshDashboard(){refreshStats();renderOrders();renderProducts();renderSubmissions();renderMerchants();renderPartners();loadCancellationRequests();loadReturnRequests();}
 </script>
 
+<script src="qz-order-sound.js"></script>
 </body>
 </html>
