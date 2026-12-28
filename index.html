@@ -883,7 +883,8 @@ function applyCustomerLanguage(){
   const labels=document.querySelectorAll(".menu-list button:not(#menuAuthAction)");
   const map=[t.profile,"📦"+t.orders,"📍My Saved Addresses","❤️"+t.wishlist,"🏷️"+t.offers,"📞"+t.help,"ℹ️"+t.about,"🌐"+t.language];
   labels.forEach((b,i)=>{if(map[i]){const icon=b.querySelector(".menu-icon")?.textContent||"☘️";b.innerHTML='<span class="menu-icon">'+icon+'</span>'+map[i].replace(/^[📦📍❤️🏷️📞ℹ️🌐]/u,"");}});
-  const categoryTranslations={en:["All","Grocery","Fruits","Vegetables","Bakery","Dairy"],mr:["सर्व","किराणा","फळे","भाजीपाला","बेकरी","दुग्धजन्य"],hi:["सभी","किराना","फल","सब्ज़ियाँ","बेकरी","डेयरी"]}[lang];\n  document.querySelectorAll("#categories .category span").forEach((el,i)=>{if(categoryTranslations[i])el.textContent=categoryTranslations[i];});
+  const categoryTranslations={en:["All","Grocery","Fruits","Vegetables","Bakery","Dairy"],mr:["सर्व","किराणा","फळे","भाजीपाला","बेकरी","दुग्धजन्य"],hi:["सभी","किराना","फल","सब्ज़ियाँ","बेकरी","डेयरी"]}[lang];
+  document.querySelectorAll("#categories .category span").forEach((el,i)=>{if(categoryTranslations[i])el.textContent=categoryTranslations[i];});
 }
 
 
