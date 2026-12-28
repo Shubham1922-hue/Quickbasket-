@@ -15,6 +15,6 @@ async function openDoc(path){try{let s=await storage(),u=await s.ref(path).getDo
 async function review(id,status){let note=status==="rejected"?prompt("Reason for rejection (required):"):"";if(status==="rejected"&&!note)return;try{await db.collection("verificationSubmissions").doc(id).update({status:status,reviewNote:note,reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:auth.currentUser.uid});}catch(e){alert(e.message);}}
 window.QZVerification={upload:upload,open:openDoc,review:review};
 function init(u){if(!u)return;if(u.uid===ADMIN){adminMount();return;}if(el("mShop"))mount("merchant");else if(el("dProfile"))mount("partner");}
-let n=0,t=setInterval(()=>{n++;if(window.auth&&window.db&&auth.currentUser){init(auth.currentUser);clearInterval(t);}if(n>100)clearInterval(t);},300);
-if(window.auth)auth.onAuthStateChanged(u=>{added=false;if(!u){if(stop)stop();stop=null;return;}init(u);});
+let n=0,t=setInterval(()=>{n++;if(typeof auth!=="undefined"&&typeof db!=="undefined"&&auth.currentUser){init(auth.currentUser);clearInterval(t);}if(n>100)clearInterval(t);},300);
+if(typeof auth!=="undefined")auth.onAuthStateChanged(u=>{added=false;if(!u){if(stop)stop();stop=null;return;}init(u);});
 })();
