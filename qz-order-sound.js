@@ -22,20 +22,18 @@
     }catch(e){console.warn("QUIQZO sound unavailable",e);}
   }
   function paint(){
-    let b=document.getElementById("qzSoundToggle");
-    if(!b){
-      b=document.createElement("button"); b.id="qzSoundToggle"; b.type="button";
-      b.style.cssText="position:fixed;z-index:10000;right:14px;bottom:16px;border:0;border-radius:30px;padding:12px 16px;background:#064e35;color:#fff;font-weight:800;box-shadow:0 5px 18px #0003;font-size:13px";
-      b.addEventListener("click",()=>{
-        enabled=!enabled;
-        localStorage.setItem("QUIQZOOrderSound",enabled?"on":"off");
-        if(enabled) tone();
-        paint();
-      });
-      document.body.appendChild(b);
-    }
+    const host=document.getElementById("qzSoundSettings");
+    if(!host) return;
+    host.innerHTML='<div style="margin:14px 0 8px;padding:14px;border:1px solid #dce9df;border-radius:14px;background:#f4faf5"><div style="font-weight:900;color:#064e35;margin-bottom:5px">⚙️ Settings</div><div style="font-size:12px;color:#68776d;margin-bottom:10px">New order notification sound</div><button id="qzSoundToggle" type="button" style="width:100%;border:0;border-radius:10px;padding:11px;background:#064e35;color:#fff;font-weight:800"></button></div>';
+    const b=document.getElementById("qzSoundToggle");
     b.textContent=enabled?"🔔 Order sound ON":"🔕 Order sound OFF";
     b.setAttribute("aria-label",enabled?"Turn order sound off":"Turn order sound on");
+    b.addEventListener("click",()=>{
+      enabled=!enabled;
+      localStorage.setItem("QUIQZOOrderSound",enabled?"on":"off");
+      if(enabled) tone();
+      paint();
+    });
   }
   function check(snapshot,channel){
     if(!snapshot) return;
