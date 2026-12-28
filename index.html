@@ -533,7 +533,7 @@ document.getElementById("productList").innerHTML=
 
 /* DISPLAY PRODUCTS */
 
-function renderProducts(){
+function renderProducts(showWishlist=false){
 
 const search=(document.getElementById("search").value||"")
 .toLowerCase().trim();
@@ -570,7 +570,9 @@ return `
 
 <div class="product">
 
-<div class="product-image">${photo}</div>
+<button class="wishlist-heart" aria-label="Wishlist" onclick="toggleWishlist('${safeText(p.id)}')" style="float:right;border:0;background:transparent;font-size:22px;color:${getWishlist().includes(p.id)?'#e11d48':'#777'}">${getWishlist().includes(p.id)?'♥':'♡'}</button>
+
+<div class="product-image">${photo}
 
 <h4>${safeText(p.name)}</h4>
 
@@ -833,7 +835,7 @@ function updateCustomerHeader(){
 function toggleCustomerMenu(show){const el=document.getElementById("customerMenuOverlay");if(!el)return;el.classList.toggle("open",!!show);document.body.style.overflow=show?"hidden":"";updateCustomerMenu();}
 function updateCustomerMenu(){const summary=document.getElementById("menuUserSummary"),action=document.getElementById("menuAuthAction"),logged=!!(auth.currentUser&&customer);if(summary)summary.innerHTML=logged?'<b>'+safeText(customer.name||"QUIQZO Customer")+'</b><br><span>'+safeText(customer.email||customer.mobile||"Signed in")+'</span>':'Welcome to QUIQZO!<br><span>Login to manage your account.</span>';if(action)action.innerHTML='<span class="menu-icon">🔐</span>'+(logged?"Logout":"Login");}
 function menuLogin(){toggleCustomerMenu(false);if(auth.currentUser&&customer)logoutCustomer();else openLogin();}
-function menuProfile(){toggleCustomerMenu(false);if(!auth.currentUser||!customer){openLogin();return;}alert("My Profile\\nName: "+(customer.name||"—")+"\\nEmail: "+(customer.email||"—")+"\\nMobile: "+(customer.mobile||"Not added"));}
+function menuProfile(){toggleCustomerMenu(false);if(!auth.currentUser||!customer){openLogin();return;}const name=prompt("तुमचे नाव / Name",customer.name||"");if(name===null)return;const mobile=prompt("मोबाईल नंबर / Mobile",customer.mobile||"");if(mobile===null)return;if(mobile.trim()&&!/^[6-9][0-9]{9}$/.test(mobile.trim())){alert("कृपया 10 अंकी योग्य भारतीय मोबाईल नंबर द्या.");return;}customer.name=name.trim()||customer.name;customer.mobile=mobile.trim();localStorage.setItem("QBCustomer",JSON.stringify(customer));updateCustomerMenu();alert("Profile या डिव्हाइसवर अपडेट झाले. मोबाईल नंबर Firebase authentication मध्ये बदललेला नाही.");}
 function menuOrders(){toggleCustomerMenu(false);openMyOrders();}
 function menuAddresses(){
  toggleCustomerMenu(false);
@@ -847,7 +849,9 @@ function closeSavedAddressModal(){document.getElementById("savedAddressModal").s
 function useSavedAddressAtCheckout(){closeSavedAddressModal();openCart();}
 function deleteSavedAddress(){if(!confirm("Saved address delete करायचा आहे का?"))return;localStorage.removeItem("QUIQZOSavedAddress");menuAddresses();}
 
-function menuWishlist(){toggleCustomerMenu(false);alert("Wishlist सुविधा लवकरच उपलब्ध होईल.");}
+function getWishlist(){try{return JSON.parse(localStorage.getItem("QUIQZOWishlist")||"[]");}catch(e){return [];}}
+function toggleWishlist(id){let w=getWishlist();w=w.includes(id)?w.filter(x=>x!==id):[...w,id];localStorage.setItem("QUIQZOWishlist",JSON.stringify(w));renderProducts();}
+function menuWishlist(){toggleCustomerMenu(false);selectedCategory="All";document.getElementById("search").value="";renderProducts(true);document.getElementById("productList").scrollIntoView({behavior:"smooth",block:"start"});}
 function menuOffers(){toggleCustomerMenu(false);document.querySelector(".offer-strip")?.scrollIntoView({behavior:"smooth",block:"center"});}
 function menuSupport(){toggleCustomerMenu(false);window.location.href="help.html";}
 function menuAbout(){toggleCustomerMenu(false);alert("QUIQZO — Your Local Market, Now Online!\\nShop local. Save more. Live easy.");}
