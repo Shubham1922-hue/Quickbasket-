@@ -880,9 +880,9 @@ function applyCustomerLanguage(){
   const title=document.querySelector(".section-title");if(title)title.textContent=t.all;
   const nav=document.querySelectorAll(".bottom-nav button");
   if(nav.length>=4){nav[0].innerHTML="<span>⌂</span>"+t.home;nav[1].innerHTML="<span>▦</span>"+t.cats;nav[2].innerHTML="<span>▤</span>"+t.orders;nav[3].innerHTML="<span>🛒</span>"+t.cart+" <b id='bottomCartCount'>"+cart.reduce((n,x)=>n+Number(x.qty||0),0)+"</b>";}
-  const labels=document.querySelectorAll(".menu-list button");
+  const labels=document.querySelectorAll(".menu-list button:not(#menuAuthAction)");
   const map=[t.profile,"📦"+t.orders,"📍My Saved Addresses","❤️"+t.wishlist,"🏷️"+t.offers,"📞"+t.help,"ℹ️"+t.about,"🌐"+t.language];
-  labels.forEach((b,i)=>{if(map[i])b.innerHTML=map[i].startsWith("📦")||map[i].startsWith("📍")||map[i].startsWith("❤️")||map[i].startsWith("🏷️")||map[i].startsWith("📞")||map[i].startsWith("ℹ️")||map[i].startsWith("🌐")?map[i]: '<span class="menu-icon">👤</span>'+map[i];});
+  labels.forEach((b,i)=>{if(map[i]){const icon=b.querySelector(".menu-icon")?.textContent||"☘️";b.innerHTML='<span class="menu-icon">'+icon+'</span>'+map[i].replace(/^[📦📍❤️🏷️📞ℹ️🌐]/u,"");}});\n  const categoryTranslations={en:["All","Grocery","Fruits","Vegetables","Bakery","Dairy"],mr:["सर्व","किराणा","फळे","भाजीपाला","बेकरी","दुग्धजन्य"],hi:["सभी","किराना","फल","सब्ज़ियाँ","बेकरी","डेयरी"]}[lang];\n  document.querySelectorAll("#categories .category span").forEach((el,i)=>{if(categoryTranslations[i])el.textContent=categoryTranslations[i];});
 }
 
 
