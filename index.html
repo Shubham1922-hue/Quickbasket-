@@ -855,7 +855,36 @@ function menuWishlist(){toggleCustomerMenu(false);selectedCategory="All";documen
 function menuOffers(){toggleCustomerMenu(false);document.querySelector(".offer-strip")?.scrollIntoView({behavior:"smooth",block:"center"});}
 function menuSupport(){toggleCustomerMenu(false);window.location.href="help.html";}
 function menuAbout(){toggleCustomerMenu(false);alert("QUIQZO — Your Local Market, Now Online!\\nShop local. Save more. Live easy.");}
-function menuLanguage(){toggleCustomerMenu(false);alert("मराठी / हिंदी / English भाषा निवडण्याची सुविधा पुढील अपडेटमध्ये जोडू.");}
+function menuLanguage(){
+  toggleCustomerMenu(false);
+  const current=localStorage.getItem("QUIQZOLanguage")||"en";
+  const choice=prompt("Choose language / भाषा निवडा:\\n1. मराठी (Marathi)\\n2. हिंदी (Hindi)\\n3. English",current==="mr"?"1":current==="hi"?"2":"3");
+  if(choice===null)return;
+  const lang=choice.trim()==="1"?"mr":choice.trim()==="2"?"hi":"en";
+  localStorage.setItem("QUIQZOLanguage",lang);
+  applyCustomerLanguage();
+}
+function applyCustomerLanguage(){
+  const lang=localStorage.getItem("QUIQZOLanguage")||"en";
+  const t={
+    en:{hero:"Fresh groceries.<br>Faster to your door.",desc:"Your neighbourhood essentials, delivered with care. Shop local. Save more. Live easy.",free:"🚚 Free delivery",freeSub:"On orders of ₹250 or more",local:"🥦 Shop local",localSub:"Fresh essentials, nearby",search:"🔍 Search products...",all:"🛍️ All Products",home:"Home",cats:"Categories",orders:"Orders",cart:"Cart",profile:"My Profile",wishlist:"Wishlist",offers:"Offers & Coupons",help:"Help & Support",about:"About QUIQZO",language:"Language: English"},
+    mr:{hero:"ताज्या किराणा वस्तू.<br>जलद तुमच्या दारात.",desc:"तुमच्या परिसरातील गरजेच्या वस्तू काळजीपूर्वक घरपोच. स्थानिक खरेदी करा, बचत करा.",free:"🚚 मोफत डिलिव्हरी",freeSub:"₹250 किंवा त्याहून अधिक ऑर्डरवर",local:"🥦 स्थानिक खरेदी",localSub:"ताज्या वस्तू जवळच",search:"🔍 वस्तू शोधा...",all:"🛍️ सर्व वस्तू",home:"मुख्यपृष्ठ",cats:"वर्ग",orders:"ऑर्डर्स",cart:"कार्ट",profile:"माझे प्रोफाइल",wishlist:"आवडत्या वस्तू",offers:"ऑफर्स व कूपन्स",help:"मदत व संपर्क",about:"QUIQZO बद्दल",language:"भाषा: मराठी"},
+    hi:{hero:"ताज़ा किराना सामान।<br>जल्दी आपके दरवाज़े पर।",desc:"आपके आस-पास की ज़रूरी चीज़ें सावधानी से घर पहुँचें। स्थानीय खरीदें, बचत करें।",free:"🚚 मुफ़्त डिलीवरी",freeSub:"₹250 या उससे अधिक के ऑर्डर पर",local:"🥦 स्थानीय खरीदारी",localSub:"ताज़ा सामान, पास में",search:"🔍 सामान खोजें...",all:"🛍️ सभी सामान",home:"होम",cats:"श्रेणियाँ",orders:"ऑर्डर",cart:"कार्ट",profile:"मेरी प्रोफ़ाइल",wishlist:"पसंदीदा",offers:"ऑफ़र और कूपन",help:"सहायता",about:"QUIQZO के बारे में",language:"भाषा: हिंदी"}
+  }[lang];
+  const hero=document.querySelector(".hero h2"),desc=document.querySelector(".hero p");
+  if(hero)hero.innerHTML=t.hero;if(desc)desc.textContent=t.desc;
+  const cards=document.querySelectorAll(".offer-card");
+  if(cards[0]){cards[0].querySelector("strong").textContent=t.free;cards[0].querySelector("span").textContent=t.freeSub;}
+  if(cards[1]){cards[1].querySelector("strong").textContent=t.local;cards[1].querySelector("span").textContent=t.localSub;}
+  const search=document.getElementById("search");if(search)search.placeholder=t.search;
+  const title=document.querySelector(".section-title");if(title)title.textContent=t.all;
+  const nav=document.querySelectorAll(".bottom-nav button");
+  if(nav.length>=4){nav[0].innerHTML="<span>⌂</span>"+t.home;nav[1].innerHTML="<span>▦</span>"+t.cats;nav[2].innerHTML="<span>▤</span>"+t.orders;nav[3].innerHTML="<span>🛒</span>"+t.cart+" <b id='bottomCartCount'>"+cart.reduce((n,x)=>n+Number(x.qty||0),0)+"</b>";}
+  const labels=document.querySelectorAll(".menu-list button");
+  const map=[t.profile,"📦"+t.orders,"📍My Saved Addresses","❤️"+t.wishlist,"🏷️"+t.offers,"📞"+t.help,"ℹ️"+t.about,"🌐"+t.language];
+  labels.forEach((b,i)=>{if(map[i])b.innerHTML=map[i].startsWith("📦")||map[i].startsWith("📍")||map[i].startsWith("❤️")||map[i].startsWith("🏷️")||map[i].startsWith("📞")||map[i].startsWith("ℹ️")||map[i].startsWith("🌐")?map[i]: '<span class="menu-icon">👤</span>'+map[i];});
+}
+
 
 /* CUSTOMER / MERCHANT ROLE SEPARATION */
 async function verifyCustomerAccount(user){
