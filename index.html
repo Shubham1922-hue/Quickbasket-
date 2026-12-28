@@ -1222,6 +1222,28 @@ return;
 
 }
 
+// Safe preflight: diagnose stale/mismatched merchant data before Firestore rejects the order.
+try {
+  const merchantCheck=await db.collection("merchants").doc(merchantUid).get();
+  if(!merchantCheck.exists){
+    alert("या Product चे Merchant Firebase मध्ये सापडत नाही. Admin ने Product/Merchant UID तपासावा. Order place झालेली नाही.");
+    return;
+  }
+  const merchantData=merchantCheck.data()||{};
+  if(merchantData.accountType!=="merchant" || merchantData.approvalStatus!=="approved"){
+    alert("या दुकानाचे Merchant approval Firebase मध्ये approved नाही. Admin ने Merchant approval आणि Product चा UID तपासावा. Order place झालेली नाही.");
+    return;
+  }
+  if(cart.some(item=>!item.id || !item.merchantUid || item.merchantUid!==merchantUid)){
+    alert("Cart Product माहिती जुळत नाही. Cart रिकामी करून Product पुन्हा निवडा.");
+    return;
+  }
+}catch(merchantCheckError){
+  console.error("Merchant preflight check failed:",merchantCheckError);
+  alert("Merchant approval तपासता आले नाही. Internet/Firebase permission तपासा. Order place झालेली नाही.");
+  return;
+}
+
 const selectedPayment=document.querySelector('input[name="paymentMethod"]:checked')?.value||"COD";
 if(selectedPayment!=="COD"){
   alert("Online Payment अजून सुरू झालेले नाही. कृपया Cash on Delivery निवडा.");
