@@ -171,4 +171,5 @@ function toggleGps(id){
 }
 async function logout(){try{Object.keys(trackingWatches).forEach(stopGps);if(profile&&profile.online)await db.collection("deliveryPartners").doc(user.uid).update({online:false});await auth.signOut();}catch(e){alert(e.message);}}
 </script><script src="qz-order-sound.js"></script>
+<script src="qz-verification.js"></script>
 </body></html>
