@@ -1460,6 +1460,17 @@ if(note){const gpsTime=p.updatedAt?.toDate?p.updatedAt.toDate():new Date();const
 
 /* RENDER MY ORDERS */
 
+let customerUpiSettings={upiId:"",payeeName:"QUIQZO"};
+let customerUpiSettingsLoaded=false;
+async function loadCustomerUpiSettings(){
+  if(customerUpiSettingsLoaded)return;
+  try{
+    const snap=await db.collection("upiSettings").doc("primary").get();
+    if(snap.exists)customerUpiSettings={upiId:String(snap.data().upiId||""),payeeName:String(snap.data().payeeName||"QUIQZO")};
+  }catch(e){console.warn("Customer UPI settings unavailable:",e);}
+  customerUpiSettingsLoaded=true;
+  if(document.getElementById("myOrdersModal")?.style.display==="block")renderMyOrders();
+}
 const customerOtpCache={};
 const customerOtpLoads={};
 function loadCustomerDeliveryPin(orderId){
@@ -1475,6 +1486,7 @@ function loadCustomerDeliveryPin(orderId){
 }
 
 function renderMyOrders(){
+loadCustomerUpiSettings();
 
 const box=document.getElementById("myOrdersList");
 
@@ -1516,7 +1528,7 @@ ${orderTimestampMs(order.pickedUpAt)?`<p><b>🛵 Pickup time:</b> ${new Date(ord
 <p><b>Delivery Address:</b> ${safeText(order.address||"")}</p>
 ${["Accepted","Picked Up"].includes(status)?`<p style="background:#e7f7ed;padding:10px;border-radius:8px;color:#087c45"><b>Delivery OTP:</b> <span style="font-size:22px;letter-spacing:4px">${safeText(order.deliveryPin||customerOtpCache[order.id]||"Loading…")}</span><br><small>Delivery partner ला सामान मिळाल्यावर हा PIN सांगा.</small></p>`:""}
 ${showTracking?`<h4 style="color:#087c45;margin-top:12px">🛵 Live Delivery Tracking</h4><div id="tracking-map-${safeText(order.id)}" class="tracking-map">Delivery partner location loading...</div><p class="tracking-note" id="tracking-note-${safeText(order.id)}">Partner location updates will appear here when GPS is enabled.</p>`:""}
-${status==="Picked Up"&&order.paymentStatus!=="Submitted"&&order.paymentStatus!=="Paid"?'<div style="background:#f0f8f2;border:1px solid #cfe8d5;padding:12px;border-radius:12px;margin-top:12px"><b style="color:#075b36">💳 Doorstep UPI Payment</b><p style="margin:7px 0">Delivery partner QR scan करून payment करा. UTR customer ने भरायचा नाही; partner तो order मध्ये नोंदवेल. Admin bank credit तपासून payment confirm करेल.</p><a class="full-btn" style="display:block;text-align:center;text-decoration:none" href="upi://pay?pa=7276665825%40ptsbi&pn=QUIQZO&am='+encodeURIComponent(String(order.total||order.subtotal||0))+'&cu=INR&tn='+encodeURIComponent('QUIQZO Order '+order.id)+'">Pay ₹'+money(order.total||order.subtotal)+' with UPI</a></div>':order.paymentStatus==="Submitted"?'<p style="background:#fff7df;padding:10px;border-radius:9px;color:#805600;margin-top:10px"><b>Payment confirmation submitted.</b><br>UTR: '+safeText(order.paymentUtr||'')+'<br>Admin bank credit तपासून payment confirm करेल.</p>':order.paymentStatus==="Paid"?'<p style="background:#e7f7ed;padding:10px;border-radius:9px;color:#087c45;margin-top:10px"><b>✅ Payment Verified by QUIQZO</b></p>':""}
+${status==="Picked Up"&&order.paymentStatus!=="Submitted"&&order.paymentStatus!=="Paid"?(customerUpiSettings.upiId?'<div style="background:#f0f8f2;border:1px solid #cfe8d5;padding:12px;border-radius:12px;margin-top:12px"><b style="color:#075b36">💳 Doorstep UPI Payment</b><p style="margin:7px 0">Exact order amount भरा. Payment झाल्यावर Delivery Partner UTR नोंदवेल; Admin bank credit तपासून confirm करेल.</p><a class="full-btn" style="display:block;text-align:center;text-decoration:none" href="upi://pay?pa='+encodeURIComponent(customerUpiSettings.upiId)+'&pn='+encodeURIComponent(customerUpiSettings.payeeName||"QUIQZO")+'&am='+encodeURIComponent(String(order.total||order.subtotal||0))+'&cu=INR&tn='+encodeURIComponent('QUIQZO Order '+order.id)+'">Pay ₹'+money(order.total||order.subtotal)+' with UPI</a></div>':'<p class="gps-note">Payment UPI details Admin ने सेट केल्यावर येथे दिसतील. Delivery Partner कडील QR वापरा.</p>'):order.paymentStatus==="Submitted"?'<p style="background:#fff7df;padding:10px;border-radius:9px;color:#805600;margin-top:10px"><b>Payment confirmation submitted.</b><br>UTR: '+safeText(order.paymentUtr||'')+'<br>Admin bank credit तपासून payment confirm करेल.</p>':order.paymentStatus==="Paid"?'<p style="background:#e7f7ed;padding:10px;border-radius:9px;color:#087c45;margin-top:10px"><b>✅ Payment Verified by QUIQZO</b></p>':""}
 ${order.cancellationRequest?'<p style="background:#fff3e0;color:#8a5200;padding:10px;border-radius:8px;margin-top:8px"><b>Cancellation Request:</b> '+safeText(order.cancellationRequest.status||"Pending Review")+(order.cancellationRequest.adminNote?' <br><small>'+safeText(order.cancellationRequest.adminNote)+'</small>':'')+'</p>':""}
 ${order.returnRequest?'<p style="background:#e8f7ee;color:#087c45;padding:10px;border-radius:8px;margin-top:8px"><b>Return / Complaint:</b> '+safeText(order.returnRequest.status||"Pending Review")+(order.returnRequest.refundAmount!==undefined?' <br><b>Refund Amount:</b> ₹'+money(order.returnRequest.refundAmount):'')+(order.returnRequest.refundNote?' <br><small>'+safeText(order.returnRequest.refundNote)+'</small>':'')+'</p>':""}
 ${["Order Placed","Accepted","Packed","Ready for Pickup"].includes(status)&&!order.cancellationRequest?'<button class="full-btn" style="background:#fff3e0;color:#9a5700;margin-top:10px" onclick="requestOrderCancellation('+JSON.stringify(order.id)+')">Request Cancellation</button>':""}
