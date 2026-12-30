@@ -1460,6 +1460,20 @@ if(note){const gpsTime=p.updatedAt?.toDate?p.updatedAt.toDate():new Date();const
 
 /* RENDER MY ORDERS */
 
+const customerOtpCache={};
+const customerOtpLoads={};
+function loadCustomerDeliveryPin(orderId){
+  if(customerOtpCache[orderId]||customerOtpLoads[orderId]||!auth.currentUser)return;
+  customerOtpLoads[orderId]=db.collection("deliveryOtps").doc(orderId).get().then(doc=>{
+    if(doc.exists&&doc.data().customerUid===auth.currentUser.uid&&/^\\d{4}$/.test(String(doc.data().pin||""))){
+      customerOtpCache[orderId]=String(doc.data().pin);
+      const order=liveOrders.find(o=>o.id===orderId);
+      if(order)order.deliveryPin=customerOtpCache[orderId];
+      if(document.getElementById("myOrdersModal")?.style.display==="block")renderMyOrders();
+    }
+  }).catch(error=>console.error("Customer OTP read failed:",orderId,error)).finally(()=>{delete customerOtpLoads[orderId];});
+}
+
 function renderMyOrders(){
 
 const box=document.getElementById("myOrdersList");
@@ -1500,7 +1514,7 @@ ${orderTimestampMs(order.pickedUpAt)?`<p><b>🛵 Pickup time:</b> ${new Date(ord
 <p><b>Total:</b> ₹${money(order.total||order.subtotal)}</p>
 
 <p><b>Delivery Address:</b> ${safeText(order.address||"")}</p>
-${["Accepted","Picked Up"].includes(status)?`<p style="background:#e7f7ed;padding:10px;border-radius:8px;color:#087c45"><b>Delivery OTP:</b> <span style="font-size:22px;letter-spacing:4px">${safeText(order.deliveryPin||"")}</span><br><small>Delivery partner ला सामान मिळाल्यावर हा PIN सांगा.</small></p>`:""}
+${["Accepted","Picked Up"].includes(status)?`<p style="background:#e7f7ed;padding:10px;border-radius:8px;color:#087c45"><b>Delivery OTP:</b> <span style="font-size:22px;letter-spacing:4px">${safeText(order.deliveryPin||customerOtpCache[order.id]||"Loading…")}</span><br><small>Delivery partner ला सामान मिळाल्यावर हा PIN सांगा.</small></p>`:""}
 ${showTracking?`<h4 style="color:#087c45;margin-top:12px">🛵 Live Delivery Tracking</h4><div id="tracking-map-${safeText(order.id)}" class="tracking-map">Delivery partner location loading...</div><p class="tracking-note" id="tracking-note-${safeText(order.id)}">Partner location updates will appear here when GPS is enabled.</p>`:""}
 ${status==="Picked Up"&&order.paymentStatus!=="Submitted"&&order.paymentStatus!=="Paid"?'<div style="background:#f0f8f2;border:1px solid #cfe8d5;padding:12px;border-radius:12px;margin-top:12px"><b style="color:#075b36">💳 Doorstep UPI Payment</b><p style="margin:7px 0">Delivery partner QR scan करून payment करा. UTR customer ने भरायचा नाही; partner तो order मध्ये नोंदवेल. Admin bank credit तपासून payment confirm करेल.</p><a class="full-btn" style="display:block;text-align:center;text-decoration:none" href="upi://pay?pa=7276665825%40ptsbi&pn=QUIQZO&am='+encodeURIComponent(String(order.total||order.subtotal||0))+'&cu=INR&tn='+encodeURIComponent('QUIQZO Order '+order.id)+'">Pay ₹'+money(order.total||order.subtotal)+' with UPI</a></div>':order.paymentStatus==="Submitted"?'<p style="background:#fff7df;padding:10px;border-radius:9px;color:#805600;margin-top:10px"><b>Payment confirmation submitted.</b><br>UTR: '+safeText(order.paymentUtr||'')+'<br>Admin bank credit तपासून payment confirm करेल.</p>':order.paymentStatus==="Paid"?'<p style="background:#e7f7ed;padding:10px;border-radius:9px;color:#087c45;margin-top:10px"><b>✅ Payment Verified by QUIQZO</b></p>':""}
 ${order.cancellationRequest?'<p style="background:#fff3e0;color:#8a5200;padding:10px;border-radius:8px;margin-top:8px"><b>Cancellation Request:</b> '+safeText(order.cancellationRequest.status||"Pending Review")+(order.cancellationRequest.adminNote?' <br><small>'+safeText(order.cancellationRequest.adminNote)+'</small>':'')+'</p>':""}
@@ -1512,6 +1526,7 @@ ${status==="Delivered"&&!order.returnRequest?'<button class="full-btn" style="ba
 
 `;
 }).join("");
+liveOrders.filter(o=>["Accepted","Picked Up"].includes(o.status||o.orderStatus)).forEach(o=>loadCustomerDeliveryPin(o.id));
 liveOrders.filter(o=>(o.status||o.orderStatus)==="Picked Up"&&o.assignedPartnerUid).forEach(watchCustomerLocation);
 
 }
