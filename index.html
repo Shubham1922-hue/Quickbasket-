@@ -1465,7 +1465,7 @@ const customerOtpLoads={};
 function loadCustomerDeliveryPin(orderId){
   if(customerOtpCache[orderId]||customerOtpLoads[orderId]||!auth.currentUser)return;
   customerOtpLoads[orderId]=db.collection("deliveryOtps").doc(orderId).get().then(doc=>{
-    if(doc.exists&&doc.data().customerUid===auth.currentUser.uid&&/^\\d{4}$/.test(String(doc.data().pin||""))){
+    if(doc.exists&&doc.data().customerUid===auth.currentUser.uid&&/^[0-9]{4}$/.test(String(doc.data().pin||""))){
       customerOtpCache[orderId]=String(doc.data().pin);
       const order=liveOrders.find(o=>o.id===orderId);
       if(order)order.deliveryPin=customerOtpCache[orderId];
