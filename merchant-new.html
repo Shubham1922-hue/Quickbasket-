@@ -283,6 +283,9 @@ td,th{padding:11px 10px;border-bottom:1px solid #e9efe9}
 
 <label>Shop Address</label>
 <textarea id="shopAddress" rows="3"></textarea>
+<button type="button" class="secondary full" onclick="saveShopGpsLocation()">📍 Save Current Shop GPS Location</button>
+<p class="small">दुकानात उभे राहून एकदाच GPS location save करा. Delivery Partner ला pickup साठी हा pin दिसेल.</p>
+
 
 <button class="primary full" id="saveShopButton" onclick="registerShop()">Save / Update Shop</button>
 <p id="registrationMessage" class="small"></p>
@@ -555,6 +558,26 @@ async function loadMerchantProfile() {
   }
 }
 
+async function saveShopGpsLocation(){
+  const message=document.getElementById("registrationMessage");
+  if(!currentMerchantUid){message.textContent="Please login first.";return;}
+  if(!navigator.geolocation){message.textContent="या device मध्ये GPS उपलब्ध नाही.";return;}
+  message.textContent="Shop GPS location मिळवत आहे…";
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    try{
+      const shopLat=Number(pos.coords.latitude),shopLng=Number(pos.coords.longitude);
+      await db.collection("merchants").doc(currentMerchantUid).update({
+        shopLat,shopLng,
+        updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+      });
+      currentMerchant={...(currentMerchant||{}),shopLat,shopLng};
+      message.textContent="✅ Shop GPS location save झाली. आता पुढील Ready for Pickup orders मध्ये Partner ला map pin दिसेल.";
+    }catch(e){message.textContent="Location save झाली नाही: "+e.message;}
+  },err=>{
+    message.textContent=err.code===1?"GPS permission Allow करा.":"Shop GPS मिळाली नाही. दुकानाबाहेर/मोकळ्या जागेत पुन्हा प्रयत्न करा.";
+  },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+}
+
 /* SAVE SHOP DETAILS */
 async function registerShop() {
   const name = document.getElementById("shopName").value.trim();
@@ -812,12 +835,21 @@ async function acceptOrder(orderId) {
 async function markOrderReady(orderId) {
   if (!confirm("हा Order तयार झाला आहे आणि Pickup साठी Ready आहे का?")) return;
   try {
-    await db.collection("orders").doc(orderId).update({
+    const shopLocation = currentMerchant || {};
+    const shopLat = Number(shopLocation.shopLat), shopLng = Number(shopLocation.shopLng);
+    const readyUpdate = {
       status: "Ready for Pickup",
       orderStatus: "Ready for Pickup",
+      shopName: shopLocation.name || "",
+      shopAddress: shopLocation.address || "",
       readyAt: firebase.firestore.FieldValue.serverTimestamp(),
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
+    };
+    if (Number.isFinite(shopLat) && Number.isFinite(shopLng) && shopLocation.shopLat !== null && shopLocation.shopLng !== null) {
+      readyUpdate.shopLat = shopLat;
+      readyUpdate.shopLng = shopLng;
+    }
+    await db.collection("orders").doc(orderId).update(readyUpdate);
     alert("Order Ready for Pickup म्हणून अपडेट झाला!");
   } catch (error) {
     console.error("Order ready update failed:", error);
