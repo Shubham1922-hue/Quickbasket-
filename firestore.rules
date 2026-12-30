@@ -85,7 +85,7 @@ service cloud.firestore {
         && request.resource.data.customerUid == resource.data.customerUid
         && request.resource.data.merchantUid == resource.data.merchantUid
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(["orderStatus", "status", "readyAt", "updatedAt"])
+          .hasOnly(["orderStatus", "status", "readyAt", "updatedAt", "shopName", "shopAddress", "shopLat", "shopLng"])
       ) || (
           isApprovedPartner(request.auth.uid)
           && resource.data.status == "Ready for Pickup"
@@ -143,7 +143,7 @@ service cloud.firestore {
         && request.resource.data.accountType == "merchant"
         && request.resource.data.approvalStatus == resource.data.approvalStatus
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(["name", "owner", "phone", "address", "updatedAt", "uid", "accountType"])
+          .hasOnly(["name", "owner", "phone", "address", "shopLat", "shopLng", "updatedAt", "uid", "accountType"])
       ) || (
         isAdmin() && request.resource.data.uid == resource.data.uid
         && request.resource.data.accountType == resource.data.accountType
