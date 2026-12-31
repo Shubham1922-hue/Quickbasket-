@@ -75,8 +75,9 @@ jobs:
           mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/mipmap-anydpi android/app/src/main/res/values
           cat > android/app/src/main/res/drawable/quiqzo_mark.xml <<'EOF'
           <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-            <path android:fillColor="#FFFFFF" android:pathData="M54,17 C33.6,17 17,33.6 17,54 C17,74.4 33.6,91 54,91 C74.4,91 91,74.4 91,54 C91,45.8 88.3,38.2 83.7,32.1 L72.5,43.3 C75,46.3 76.5,50 76.5,54 C76.5,66.4 66.4,76.5 54,76.5 C41.6,76.5 31.5,66.4 31.5,54 C31.5,41.6 41.6,31.5 54,31.5 C58,31.5 61.7,33 64.7,35.5 L75.9,24.3 C69.8,19.7 62.2,17 54,17 Z"/>
-            <path android:fillColor="#FFFFFF" android:pathData="M56,48 L91,83 L82,92 L47,57 Z"/>
+            <path android:fillColor="#FFFFFF" android:pathData="M25,39 L83,39 L78,88 C77.6,91.4 74.8,94 71.3,94 L36.7,94 C33.2,94 30.4,91.4 30,88 Z"/>
+            <path android:fillColor="#FFFFFF" android:strokeColor="#FFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:fillType="evenOdd" android:pathData="M38,40 C38,23 45,15 54,15 C63,15 70,23 70,40 L63,40 C63,28 60,23 54,23 C48,23 45,28 45,40 Z"/>
+            <path android:fillColor="#FFB02E" android:pathData="M59,43 L42,66 L53,66 L48,84 L69,57 L57,57 Z"/>
           </vector>
           EOF
           cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
