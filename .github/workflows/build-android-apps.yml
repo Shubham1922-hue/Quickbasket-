@@ -68,6 +68,53 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Apply QUIQZO app icon and splash branding
+        env:
+          APP_NAME: ${{ matrix.app.label }}
+        run: |
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/mipmap-anydpi android/app/src/main/res/values
+          cat > android/app/src/main/res/drawable/quiqzo_mark.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+            <path android:fillColor="#FFFFFF" android:pathData="M54,17 C33.6,17 17,33.6 17,54 C17,74.4 33.6,91 54,91 C74.4,91 91,74.4 91,54 C91,45.8 88.3,38.2 83.7,32.1 L72.5,43.3 C75,46.3 76.5,50 76.5,54 C76.5,66.4 66.4,76.5 54,76.5 C41.6,76.5 31.5,66.4 31.5,54 C31.5,41.6 41.6,31.5 54,31.5 C58,31.5 61.7,33 64.7,35.5 L75.9,24.3 C69.8,19.7 62.2,17 54,17 Z"/>
+            <path android:fillColor="#FFFFFF" android:pathData="M56,48 L91,83 L82,92 L47,57 Z"/>
+          </vector>
+          EOF
+          cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@color/quiqzo_icon_bg"/>
+            <foreground android:drawable="@drawable/quiqzo_mark"/>
+          </adaptive-icon>
+          EOF
+          cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          cat > android/app/src/main/res/values/quiqzo_colors.xml <<'EOF'
+          <resources><color name="quiqzo_icon_bg">#0B8F6A</color><color name="quiqzo_splash_bg">#0B8F6A</color></resources>
+          EOF
+          cat > android/app/src/main/res/drawable/quiqzo_splash.xml <<'EOF'
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+            <item android:drawable="@color/quiqzo_splash_bg"/>
+            <item android:gravity="center" android:width="144dp" android:height="144dp" android:drawable="@drawable/quiqzo_mark"/>
+          </layer-list>
+          EOF
+          node <<'NODE'
+          const fs=require('fs');
+          const p='android/app/src/main/res/values/strings.xml';
+          if(fs.existsSync(p)){
+            let s=fs.readFileSync(p,'utf8');
+            s=s.replace(/(<string name="app_name">)[^<]*(<\/string>)/, '$1'+process.env.APP_NAME+'$2');
+            fs.writeFileSync(p,s);
+          }
+          const m='android/app/src/main/AndroidManifest.xml';
+          let xml=fs.readFileSync(m,'utf8');
+          xml=xml.replace(/<application\b/, '<application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round"');
+          fs.writeFileSync(m,xml);
+          const styles='android/app/src/main/res/values/styles.xml';
+          if(fs.existsSync(styles)){
+            let s=fs.readFileSync(styles,'utf8');
+            s=s.replace(/(<style name="AppTheme\.NoActionBarLaunch"[^>]*>)/, '$1\n        <item name="android:windowBackground">@drawable/quiqzo_splash</item>');
+            fs.writeFileSync(styles,s);
+          }
+          NODE
+
       - name: Sync Android project
         run: npx cap sync android
 
