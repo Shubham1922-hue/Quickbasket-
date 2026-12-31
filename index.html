@@ -231,6 +231,95 @@ footer{padding-bottom:110px}
 }
 @media(min-width:900px){.hero{padding-left:55px}.offer-strip{grid-template-columns:1fr 1fr}}
 
+
+/* QUIQZO storefront visual upgrade — Dec 2026 */
+.storefront-kicker{display:flex;align-items:center;gap:8px;margin:3px 0 12px;color:#53745e;font-size:10px;font-weight:900;letter-spacing:1.4px}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#76bf42;box-shadow:0 0 0 4px #76bf4220}
+.storefront-tag{margin-left:auto;background:#e9f4d8;color:#315c2e;border-radius:30px;padding:6px 10px;font-size:9px;letter-spacing:1px}
+.hero{min-height:245px;padding:30px 34px;border-radius:25px;background:radial-gradient(circle at 78% 40%,#27864d 0,#126b3d 28%,transparent 55%),linear-gradient(120deg,#063c28,#087447 65%,#0d8a4c);box-shadow:0 15px 35px #064b2a26;display:flex;flex-direction:row;align-items:center;justify-content:space-between}
+.hero:before{width:270px;height:270px;right:4%;bottom:-190px;border-color:#ffffff18}
+.hero:after{display:none}
+.hero-copy{position:relative;z-index:2;max-width:62%}
+.hero-eyebrow{display:inline-block;color:#d9f4a8;background:#ffffff18;border:1px solid #ffffff25;border-radius:30px;padding:7px 11px;font-size:9px;font-weight:850;letter-spacing:1.2px;margin-bottom:14px}
+.hero h2{font-size:clamp(27px,4.5vw,42px);max-width:500px;letter-spacing:-1.5px;line-height:1.04;margin-bottom:12px}
+.hero h2 em{font-style:normal;color:#d7f38d}
+.hero p{font-size:13px;max-width:370px;color:#e4f5e9}
+.hero-perks{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px;color:#e2f5e6;font-size:10px;font-weight:700}
+.hero-art{position:relative;width:205px;height:190px;flex:0 0 205px;display:grid;place-items:center}
+.hero-orbit{position:absolute;width:175px;height:175px;border-radius:50%;border:1px solid #ffffff30;box-shadow:0 0 0 16px #ffffff0a,0 0 0 34px #ffffff08}
+.hero-basket{position:relative;z-index:2;width:128px;height:128px;border-radius:36px;background:linear-gradient(145deg,#f7f6e8,#d9edb9);display:grid;place-items:center;font-size:76px;transform:rotate(-7deg);box-shadow:0 18px 30px #002a1740}
+.float-fruit{position:absolute;z-index:3;display:grid;place-items:center;width:43px;height:43px;border-radius:15px;background:#fff;box-shadow:0 7px 18px #002a1735;font-size:24px}
+.fruit-one{top:12px;left:13px;transform:rotate(-12deg)}.fruit-two{right:0;top:48px;transform:rotate(10deg)}.fruit-three{bottom:5px;left:23px;transform:rotate(9deg)}.hero-spark{position:absolute;right:18px;bottom:5px;color:#e4f7a8;font-size:25px}
+.offer-strip{gap:12px;margin:0 0 23px}
+.offer-card{position:relative;min-height:126px;padding:17px 18px 14px 58px;border-radius:18px;box-shadow:0 5px 16px #173d250b}
+.offer-card:first-child{background:linear-gradient(115deg,#e9f6d9,#d8efbd);color:#214e2c}
+.offer-card:last-child{background:linear-gradient(115deg,#fff0d6,#ffe3b0);color:#70451b}
+.offer-card strong{font-size:14px;letter-spacing:.4px}
+.offer-card span:not(.offer-icon){font-size:11px}
+.offer-card b{font-size:8px;letter-spacing:.7px;margin-top:8px}
+.offer-icon{position:absolute;left:14px;top:17px;width:34px;height:34px;border-radius:12px;background:#ffffffa8;display:grid;place-items:center;font-size:19px}
+.search-wrap{position:relative;max-width:760px;margin:0 auto 24px}
+.search-wrap .search-box{max-width:none;margin:0;padding:16px 18px 16px 48px;border-radius:15px}
+.search-mark{position:absolute;left:17px;top:5px;font-size:27px;color:#74857a;pointer-events:none}
+.search-wrap .search-box{background-image:none}
+.category-heading,.products-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:4px 0 10px}
+.category-heading small,.products-heading small{font-size:9px;font-weight:900;letter-spacing:1.4px;color:#86a08d}
+.category-heading h3{font-size:20px;color:#183b28;letter-spacing:-.5px;margin-top:3px}
+.category-heading>span{font-size:10px;color:#849087}
+.categories{gap:10px;padding:7px 2px 17px;margin-bottom:13px}
+.category{min-width:91px;min-height:82px;white-space:normal;flex-direction:column;justify-content:center;gap:5px;border:1px solid #e7ede4;border-radius:16px;padding:10px 13px;font-size:11px;font-weight:800;box-shadow:0 4px 12px #173d2508}
+.category span:first-child{font-size:23px}
+.category.active{background:linear-gradient(145deg,#0a7040,#064b2a);border-color:#0b6b3a;color:#fff}
+.products-heading{margin:4px 0 13px}
+.products-heading .section-title{margin:3px 0 0;font-size:22px}
+.fresh-badge{font-size:8px;letter-spacing:.8px;font-weight:900;color:#397b4d;background:#eaf5e8;border-radius:30px;padding:7px 9px}
+.product-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:15px}
+.product{padding:10px;border-radius:17px;overflow:hidden;gap:0}
+.product-visual{position:relative}
+.product-image{height:145px;background:linear-gradient(145deg,#f6f8ef,#edf4e8);border-radius:13px;margin-bottom:10px}
+.product-image img{mix-blend-mode:multiply}
+.wishlist-heart{position:absolute;right:8px;top:8px;width:31px;height:31px;border-radius:50%;background:#ffffffed!important;box-shadow:0 2px 8px #183b2815;font-size:19px!important;padding:0!important;display:grid;place-items:center}
+.product-fresh-label{position:absolute;left:7px;top:8px;background:#e6f4d8;color:#376b37;border-radius:20px;padding:5px 7px;font-size:8px;font-weight:900;letter-spacing:.5px}
+.product-info{display:flex;flex-direction:column;gap:7px}
+.product h4{min-height:35px;font-size:13px}
+.product p{min-height:25px;font-size:10px}
+.price{font-size:18px}
+.product .primary{margin-top:5px}
+.product .quantity-control{margin-top:5px}
+body{padding-bottom:91px}
+@media(max-width:650px){
+ .hero{min-height:190px;padding:20px 17px;border-radius:20px}
+ .hero-copy{max-width:67%}
+ .hero-eyebrow{font-size:7px;padding:6px 8px;letter-spacing:.7px;margin-bottom:11px}
+ .hero h2{font-size:26px;max-width:100%;letter-spacing:-.9px}
+ .hero p{font-size:11px;max-width:100%;line-height:1.45}
+ .hero-perks{font-size:8px;gap:7px;margin-top:12px}
+ .hero-art{width:112px;height:145px;flex-basis:112px}
+ .hero-orbit{width:110px;height:110px;box-shadow:0 0 0 10px #ffffff0a,0 0 0 20px #ffffff08}
+ .hero-basket{width:83px;height:83px;border-radius:25px;font-size:49px}
+ .float-fruit{width:30px;height:30px;border-radius:10px;font-size:17px}
+ .fruit-one{top:10px;left:0}.fruit-two{right:-3px;top:44px}.fruit-three{bottom:9px;left:2px}
+ .hero-spark{right:0;bottom:4px;font-size:17px}
+ .offer-strip{gap:8px;margin-bottom:19px}
+ .offer-card{min-height:113px;padding:13px 9px 11px 42px;border-radius:14px}
+ .offer-card strong{font-size:11px}
+ .offer-card span:not(.offer-icon){font-size:9px;line-height:1.35}
+ .offer-card b{font-size:7px;margin-top:7px}
+ .offer-icon{left:8px;top:13px;width:27px;height:27px;font-size:15px;border-radius:9px}
+ .category-heading h3{font-size:18px}
+ .category-heading>span{font-size:9px}
+ .category{min-width:76px;min-height:75px;padding:8px 10px;font-size:10px}
+ .products-heading .section-title{font-size:19px}
+ .fresh-badge{font-size:7px;padding:6px}
+ .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .product{padding:8px;border-radius:14px}
+ .product-image{height:116px}
+ .product h4{font-size:12px}
+ .product p{font-size:9px}
+ .price{font-size:16px}
+}
+@media(max-width:370px){.hero-art{width:92px;flex-basis:92px}.hero-copy{max-width:70%}.hero h2{font-size:23px}}
+
 </style>
 </head>
 
@@ -292,23 +381,29 @@ window.addEventListener('load',function(){setTimeout(function(){if(!window.fireb
 
 <div class="container">
 
+<div class="storefront-kicker"><span class="live-dot"></span> FRESH PICKS • QUICK DELIVERY <span class="storefront-tag">QUIQZO</span></div>
 <section class="hero">
-<h2>Fresh groceries.<br>Faster to your door.</h2>
-<p>Your neighbourhood essentials, delivered with care. Shop local. Save more. Live easy.</p>
+ <div class="hero-copy">
+  <span class="hero-eyebrow">YOUR NEIGHBOURHOOD, ONE TAP AWAY</span>
+  <h2>Good things.<br><em>Delivered quickly.</em></h2>
+  <p>Fresh groceries and everyday favourites from stores around you.</p>
+  <div class="hero-perks"><span>✦ Trusted local stores</span><span>✦ Easy ordering</span></div>
+ </div>
+ <div class="hero-art" aria-hidden="true"><div class="hero-orbit"></div><div class="hero-basket">🧺</div><span class="float-fruit fruit-one">🥑</span><span class="float-fruit fruit-two">🍊</span><span class="float-fruit fruit-three">🥬</span><span class="hero-spark">✦</span></div>
 </section>
-
 
 <section class="offer-strip" aria-label="QUIQZO offers">
- <div class="offer-card"><strong>🚚 Free delivery</strong><span>On orders of ₹250 or more</span></div>
- <div class="offer-card"><strong>🥦 Shop local</strong><span>Fresh essentials, nearby</span></div>
+ <div class="offer-card"><span class="offer-icon">🚚</span><strong>FREE DELIVERY</strong><span>On orders of ₹250 or more</span><b>SHOP MORE, SAVE MORE ↗</b></div>
+ <div class="offer-card"><span class="offer-icon">🥦</span><strong>SHOP LOCAL</strong><span>Fresh essentials from nearby stores</span><b>DISCOVER YOUR FAVOURITES ↗</b></div>
 </section>
 
-<input type="text" class="search-box" id="search"
-placeholder="🔍 Search products..." oninput="renderProducts()">
+<div class="search-wrap"><input type="text" class="search-box" id="search"
+placeholder="Search for groceries, snacks, fruits..." oninput="renderProducts()"><span class="search-mark">⌕</span></div>
 
+<div class="category-heading"><div><small>EXPLORE</small><h3>Shop by category</h3></div><span>Swipe to explore →</span></div>
 <div class="categories" id="categories"></div>
 
-<h3 class="section-title">🛍️ All Products</h3>
+<div class="products-heading"><div><small>HANDPICKED FOR YOU</small><h3 class="section-title">Popular near you</h3></div><span class="fresh-badge">● LIVE CATALOG</span></div>
 
 <div class="product-grid" id="productList">
 <p class="empty">Loading products...</p>
@@ -637,15 +732,15 @@ return `
 
 <div class="product">
 
-<button class="wishlist-heart" aria-label="Wishlist" onclick="toggleWishlist('${safeText(p.id)}')" style="float:right;border:0;background:transparent;font-size:22px;color:${getWishlist().includes(p.id)?'#e11d48':'#777'}">${getWishlist().includes(p.id)?'♥':'♡'}</button>
-
-<div class="product-image">${photo}
-
-<h4>${safeText(p.name)}</h4>
-
-<p>${safeText(p.category||"")} ${p.shopName?`• ${safeText(p.shopName)}`:""}</p>
-
-<div class="price">₹${money(p.price)}</div>
+<div class="product-visual">
+ <div class="product-image">${photo}</div>
+ <button class="wishlist-heart" aria-label="Wishlist" onclick="toggleWishlist('${safeText(p.id)}')" style="color:${getWishlist().includes(p.id)?'#e11d48':'#77847b'}">${getWishlist().includes(p.id)?'♥':'♡'}</button>
+ <span class="product-fresh-label">LOCAL PICK</span>
+</div>
+<div class="product-info">
+ <h4>${safeText(p.name)}</h4>
+ <p>${safeText(p.category||"")} ${p.shopName?`• ${safeText(p.shopName)}`:""}</p>
+ <div class="price">₹${money(p.price)}</div>
 
 ${qty===0?
 
