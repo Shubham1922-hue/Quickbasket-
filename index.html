@@ -268,7 +268,7 @@ footer{padding-bottom:110px}
 .category-heading>span{font-size:10px;color:#849087}
 .categories{gap:10px;padding:7px 2px 17px;margin-bottom:13px}
 .category{min-width:91px;min-height:82px;white-space:normal;flex-direction:column;justify-content:center;gap:5px;border:1px solid #e7ede4;border-radius:16px;padding:10px 13px;font-size:11px;font-weight:800;box-shadow:0 4px 12px #173d2508}
-.category .category-icon{font-size:23px;line-height:1.1}.category .category-name{font-size:11px;line-height:1.2;white-space:normal;text-align:center;overflow-wrap:anywhere}
+#categories .category .category-icon{font-size:23px!important;line-height:1.1!important}#categories .category .category-name{display:block!important;width:100%!important;font-size:10px!important;line-height:1.15!important;white-space:normal!important;text-align:center!important;overflow-wrap:anywhere!important}
 .category.active{background:linear-gradient(145deg,#0a7040,#064b2a);border-color:#0b6b3a;color:#fff}
 .products-heading{margin:4px 0 13px}
 .products-heading .section-title{margin:3px 0 0;font-size:22px}
@@ -633,7 +633,9 @@ renderCart();
 function renderCategories(){
   const icons={All:'✨',Grocery:'🛒',Fruits:'🍎',Vegetables:'🥦',Bakery:'🥐',Dairy:'🥛'};
   document.getElementById('categories').innerHTML=categoryList.map(c=>
-    '<button class="category '+(selectedCategory===c?'active':'')+'" onclick="selectCategory(\''+c+'\')"><span class="category-icon">'+(icons[c]||'🛍️')+'</span><span class="category-name">'+c+'</span></button>'
+    '<button class="category '+(selectedCategory===c?'active':'')+'" onclick="selectCategory(\''+c+'\')" style="display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 76px;min-width:76px;max-width:76px;white-space:normal;gap:5px;overflow:hidden;">'+
+    '<span class="category-icon" style="display:block;font-size:22px!important;line-height:1.1!important;">'+(icons[c]||'🛍️')+'</span>'+
+    '<span class="category-name" style="display:block;width:100%;font-size:10px!important;font-weight:800;line-height:1.15!important;text-align:center;white-space:normal;overflow-wrap:anywhere;">'+c+'</span></button>'
   ).join('');
 }
 
