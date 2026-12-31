@@ -68,16 +68,33 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
-      - name: Apply QUIQZO app icon and splash branding
+      - name: Apply QUIQZO role-specific app icon and splash branding
         env:
           APP_NAME: ${{ matrix.app.label }}
+          APP_ID: ${{ matrix.app.id }}
         run: |
           mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/mipmap-anydpi android/app/src/main/res/values
-          cat > android/app/src/main/res/drawable/quiqzo_mark.xml <<'EOF'
+          case "$APP_ID" in
+            com.quiqzo.customer)
+              BG="#0B8F6A"
+              MARK='<path android:fillColor="#FFFFFF" android:pathData="M25,39 L83,39 L78,88 C77.6,91.4 74.8,94 71.3,94 L36.7,94 C33.2,94 30.4,91.4 30,88 Z"/><path android:fillColor="#FFFFFF" android:pathData="M38,40 C38,23 45,15 54,15 C63,15 70,23 70,40 L63,40 C63,28 60,23 54,23 C48,23 45,28 45,40 Z"/><path android:fillColor="#FFB02E" android:pathData="M59,43 L42,66 L53,66 L48,84 L69,57 L57,57 Z"/>'
+              ;;
+            com.quiqzo.merchant)
+              BG="#173B63"
+              MARK='<path android:fillColor="#FFFFFF" android:pathData="M20,43 L28,24 L80,24 L88,43 Z"/><path android:fillColor="#FFB02E" android:pathData="M20,43 L88,43 L84,53 L76,53 L72,45 L64,53 L56,45 L48,53 L40,45 L32,53 L24,53 Z"/><path android:fillColor="#FFFFFF" android:pathData="M27,54 L81,54 L81,88 L27,88 Z"/><path android:fillColor="#173B63" android:pathData="M45,66 L63,66 L63,88 L45,88 Z"/><path android:fillColor="#173B63" android:pathData="M33,62 L41,62 L41,72 L33,72 Z"/>'
+              ;;
+            com.quiqzo.delivery)
+              BG="#1769AA"
+              MARK='<path android:fillColor="#FFFFFF" android:pathData="M17,61 L24,45 L62,45 L75,58 L86,58 L91,70 L87,78 L77,78 C75,69 62,69 60,78 L42,78 C40,69 27,69 25,78 L18,78 Z"/><path android:fillColor="#FFB02E" android:pathData="M27,50 L59,50 L69,61 L22,61 Z"/><path android:fillColor="#FFFFFF" android:pathData="M35,32 L53,32 L58,45 L31,45 Z"/><path android:fillColor="#FFFFFF" android:pathData="M25,78 A8,8 0 1,0 41,78 A8,8 0 1,0 25,78 Z M61,78 A8,8 0 1,0 77,78 A8,8 0 1,0 61,78 Z"/>'
+              ;;
+            com.quiqzo.admin)
+              BG="#593A91"
+              MARK='<path android:fillColor="#FFFFFF" android:pathData="M54,15 L84,27 L81,59 C78,76 66,87 54,94 C42,87 30,76 27,59 L24,27 Z"/><path android:fillColor="#FFB02E" android:pathData="M47,69 L34,56 L41,49 L49,57 L67,38 L75,46 Z"/>'
+              ;;
+          esac
+          cat > android/app/src/main/res/drawable/quiqzo_mark.xml <<EOF
           <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-            <path android:fillColor="#FFFFFF" android:pathData="M25,39 L83,39 L78,88 C77.6,91.4 74.8,94 71.3,94 L36.7,94 C33.2,94 30.4,91.4 30,88 Z"/>
-            <path android:fillColor="#FFFFFF" android:strokeColor="#FFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:fillType="evenOdd" android:pathData="M38,40 C38,23 45,15 54,15 C63,15 70,23 70,40 L63,40 C63,28 60,23 54,23 C48,23 45,28 45,40 Z"/>
-            <path android:fillColor="#FFB02E" android:pathData="M59,43 L42,66 L53,66 L48,84 L69,57 L57,57 Z"/>
+            $MARK
           </vector>
           EOF
           cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
@@ -87,8 +104,8 @@ jobs:
           </adaptive-icon>
           EOF
           cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
-          cat > android/app/src/main/res/values/quiqzo_colors.xml <<'EOF'
-          <resources><color name="quiqzo_icon_bg">#0B8F6A</color><color name="quiqzo_splash_bg">#0B8F6A</color></resources>
+          cat > android/app/src/main/res/values/quiqzo_colors.xml <<EOF
+          <resources><color name="quiqzo_icon_bg">$BG</color><color name="quiqzo_splash_bg">$BG</color></resources>
           EOF
           cat > android/app/src/main/res/drawable/quiqzo_splash.xml <<'EOF'
           <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
